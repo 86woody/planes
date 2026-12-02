@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilot SDK Cookbook</title>
+<style>
+:root{
+  --frame:#6c45d9; --sheet:#f7f6f1; --card:#ffffff; --ink:#22164f; --ink-2:#4a3f78; --muted:#7a7299;
+  --line:#e7e3f2; --lav:#ebe5ff; --lav-2:#d6cbff; --purple:#5b34d6; --sun:#fff1cc; --sun-ink:#8a5a00;
+  --code-bg:#1e1446; --code-fg:#efeaff;
+  --rail:#1c1043; --rail-fg:#b3a8d9; --rail-hi:#ffffff; --accent:#b49bff;
+  --rail-w:60px; --rail-open:300px;
+  --sans:"Avenir Next","Avenir","Segoe UI Variable Display","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Mono","SF Mono",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--frame);color:var(--ink);font:16.5px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+::selection{background:var(--lav-2)}
+a{color:var(--purple);text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- Code ---------- */
+code,pre{font-family:var(--mono);font-size:.84em}
+code{background:var(--lav);color:var(--ink);padding:.12em .42em;border-radius:6px;word-break:break-word}
+pre{background:var(--code-bg);color:var(--code-fg);padding:22px 24px;margin:0;overflow-x:auto;line-height:1.65;border-radius:16px}
+pre code{background:none;color:inherit;padding:0;font-size:13.5px}
+.codewrap{position:relative;margin:18px 0 26px}
+.copy{position:absolute;top:12px;right:12px;font:600 12px/1 var(--sans);padding:7px 14px;border-radius:999px;border:0;
+  background:rgba(255,255,255,.1);color:#d9d0ff;cursor:pointer;transition:background .15s}
+.copy:hover{background:rgba(255,255,255,.2);color:#fff}
+
+/* ---------- Icon rail (unchanged layout, matched colours) ---------- */
+nav#side{position:fixed;top:0;left:0;bottom:0;width:var(--rail-w);background:var(--rail);color:var(--rail-fg);
+  display:flex;flex-direction:column;z-index:20;overflow:hidden;counter-reset:nav;
+  transition:width .22s cubic-bezier(.2,.7,.2,1), box-shadow .22s}
+nav#side:hover,nav#side:focus-within,nav#side.open{width:var(--rail-open);box-shadow:18px 0 40px -18px rgba(0,0,0,.45)}
+.lbl{white-space:nowrap;opacity:0;transform:translateX(-6px);transition:opacity .12s, transform .18s}
+nav#side:hover .lbl,nav#side:focus-within .lbl,nav#side.open .lbl{opacity:1;transform:none;transition-delay:.06s}
+.brand{display:flex;align-items:center;gap:16px;height:68px;padding:0 0 0 17px;color:var(--rail-hi);border-bottom:1px solid rgba(255,255,255,.08);flex:none}
+.brand svg{width:26px;height:26px;flex:none;color:var(--accent)}
+.brand .lbl{font:700 15px/1.2 var(--sans)}
+.brand .lbl small{display:block;font:500 10px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--rail-fg)}
+.search{position:relative;margin:12px 10px 6px;flex:none}
+.search svg{position:absolute;left:11px;top:10px;width:18px;height:18px;color:var(--rail-fg);pointer-events:none}
+.search input{width:100%;height:38px;padding:0 10px 0 38px;border:1px solid transparent;border-radius:0;background:transparent;color:var(--rail-hi);font:13px var(--mono);outline:none;transition:border-color .2s, background .2s}
+.search input::placeholder{color:transparent}
+nav#side:hover .search input,nav#side:focus-within .search input,nav#side.open .search input{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
+nav#side:hover .search input::placeholder,nav#side:focus-within .search input::placeholder,nav#side.open .search input::placeholder{color:var(--rail-fg)}
+.search input:focus{border-color:var(--accent)!important}
+nav#side ul{list-style:none;margin:0;padding:6px 0 18px;overflow-y:auto;overflow-x:hidden;flex:1;scrollbar-width:thin;scrollbar-color:#3b2d70 transparent}
+nav#side li{counter-increment:nav}
+nav#side li a{position:relative;display:flex;align-items:center;gap:18px;height:40px;padding:0 16px 0 19px;color:var(--rail-fg);text-decoration:none;font:500 13.5px/1 var(--mono)}
+nav#side li a svg{width:21px;height:21px;flex:none;stroke-width:1.75}
+nav#side li a::after{content:counter(nav,decimal-leading-zero);margin-left:auto;font-size:10.5px;opacity:0;color:#6f63a0;transition:opacity .12s}
+nav#side:hover li a::after,nav#side:focus-within li a::after,nav#side.open li a::after{opacity:1}
+nav#side li a:hover{color:var(--rail-hi);background:rgba(255,255,255,.05);text-decoration:none}
+nav#side li a.active{color:var(--rail-hi)}
+nav#side li a.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(--accent)}
+nav#side li a.active svg{color:var(--accent)}
+nav#side li.hidden{display:none}
+.navfoot{flex:none;padding:12px 0 14px 19px;border-top:1px solid rgba(255,255,255,.08);font:11px/1.5 var(--mono);color:#6f63a0;white-space:nowrap}
+.navfoot .dot{display:inline-block;width:21px;text-align:center;color:var(--accent)}
+.navfoot .lbl{display:inline-block;vertical-align:top}
+#menuBtn{display:none;position:fixed;top:12px;left:12px;z-index:30;border:0;border-radius:12px;background:var(--rail);color:#fff;padding:10px;cursor:pointer}
+#menuBtn svg{width:20px;height:20px;display:block}
+
+/* ---------- The sheet ---------- */
+main{position:relative;margin:96px 32px 40px calc(var(--rail-w) + 32px);background:var(--sheet);border-radius:28px;
+  padding:0 clamp(18px,4vw,56px) 72px}
+main > *{max-width:1000px;margin-left:auto;margin-right:auto}
+.mascot{position:absolute;top:-78px;left:50%;transform:translateX(-50%);width:150px;height:104px;max-width:none;margin:0;pointer-events:none}
+
+/* Hero */
+.hero{text-align:center;padding:76px 0 0}
+.hero h1{font:800 clamp(34px,5vw,52px)/1.1 var(--sans);letter-spacing:-.02em;margin:0}
+.hero p{font-size:19px;line-height:1.55;color:var(--ink-2);max-width:34em;margin:18px auto 0}
+.btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-block;padding:11px 24px;border-radius:999px;font:700 14.5px/1.2 var(--sans);text-decoration:none!important;transition:transform .15s, background .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.soft{background:var(--lav-2);color:var(--ink)}
+.scene{margin:34px calc(-1 * clamp(18px,4vw,56px)) 0 0;max-width:none;display:block}
+.scene svg{display:block;width:100%;height:auto}
+.meta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:28px auto 0}
+.meta span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:13px;color:var(--ink-2)}
+.meta b{color:var(--ink)}
+
+/* Overview grid */
+.overview{padding:64px 0 8px}
+.overview h2{font:800 28px/1.2 var(--sans);margin:0 0 24px;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.tile{display:block;background:var(--card);border-radius:18px;padding:26px 22px 24px;text-align:center;color:var(--ink);font-weight:400;
+  border:1px solid transparent;transition:transform .18s, border-color .18s, box-shadow .18s}
+.tile:hover{text-decoration:none;transform:translateY(-4px);border-color:var(--lav-2);box-shadow:0 14px 30px -18px rgba(60,30,150,.45)}
+.tile .ic{width:58px;height:58px;margin:0 auto 14px;border-radius:50%;background:var(--lav);display:grid;place-items:center;color:var(--purple)}
+.tile .ic svg{width:26px;height:26px}
+.tile b{display:block;font-size:17px;margin-bottom:6px}
+.tile span{display:block;font-size:14px;line-height:1.5;color:var(--ink-2)}
+
+/* Sections as white cards */
+section{background:var(--card);border-radius:24px;padding:clamp(26px,4vw,48px);margin-top:36px}
+section > h2{display:flex;align-items:center;gap:18px;margin:0 0 10px;font:800 clamp(26px,3vw,32px)/1.15 var(--sans);letter-spacing:-.01em}
+section > h2 svg{width:26px;height:26px;padding:15px;box-sizing:content-box;flex:none;background:var(--lav);border-radius:50%;color:var(--purple)}
+.lede{font-size:18.5px;line-height:1.55;color:var(--ink-2);max-width:40em;margin:0 0 26px}
+h3{margin:44px 0 12px;font:700 21px/1.3 var(--sans);letter-spacing:-.005em}
+h3 code{font-size:.78em;background:var(--lav);color:var(--purple)}
+h4{margin:28px 0 8px;font:700 17px/1.3 var(--sans);color:var(--ink-2)}
+p{margin:10px 0;max-width:46em}
+ul.plain,ol.steps{padding-left:1.3em;max-width:46em}
+ul.plain li{margin:7px 0}
+ul.plain li::marker{color:var(--purple)}
+
+/* Tables */
+.tw{overflow-x:auto;margin:14px 0 26px;border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:700 13px/1.2 var(--sans);color:var(--ink);background:var(--lav);padding:13px 16px;white-space:nowrap}
+td{text-align:left;vertical-align:top;padding:13px 16px;border-top:1px solid var(--line)}
+tr:hover td{background:#fbfaff}
+td:first-child{white-space:nowrap}
+td:first-child code{background:none;padding:0;font-weight:700;color:var(--purple)}
+td:nth-child(2){color:var(--muted);font-size:13.5px;min-width:120px}
+td:nth-child(2) code{background:none;padding:0;color:var(--ink-2)}
+td:nth-child(3){white-space:nowrap}
+td[colspan]{background:#faf8ff;font-weight:700;color:var(--ink)}
+
+/* Pills */
+.b{display:inline-block;font:700 11.5px/1 var(--sans);padding:5px 11px;border-radius:999px;vertical-align:1px}
+.r{background:var(--ink);color:#fff}
+.o{background:var(--lav);color:var(--purple)}
+.x{background:var(--sun);color:var(--sun-ink);margin-left:5px}
+
+/* Notes */
+.note,.warn{margin:24px 0;padding:18px 22px 18px 60px;border-radius:16px;background:var(--lav);max-width:46em;position:relative}
+.note::before,.warn::before{content:"i";position:absolute;left:20px;top:18px;width:26px;height:26px;border-radius:50%;
+  background:var(--purple);color:#fff;font:800 14px/26px var(--sans);text-align:center}
+.warn{background:var(--sun)}
+.warn::before{content:"!";background:#e0a100}
+.note strong:first-child,.warn strong:first-child{display:block;margin-bottom:3px;font-size:15.5px}
+
+.legend{display:flex;flex-direction:column;gap:12px;margin:16px 0}
+.legend > span{display:flex;gap:14px;align-items:center}
+.legend .b{min-width:104px;text-align:center}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:18px 0 8px}
+.card{background:var(--sheet);border-radius:16px;padding:16px 18px}
+.card b{display:block;margin-bottom:3px;font-size:16px}
+
+@media (max-width: 900px){
+  nav#side{width:0}
+  nav#side.open{width:min(var(--rail-open),86vw)}
+  #menuBtn{display:block}
+  main{margin:90px 10px 20px;border-radius:22px}
+  .mascot{width:120px;height:83px;top:-62px}
+}
+@media print{
+  nav#side,#menuBtn,.copy,.mascot,.scene,.btns{display:none}
+  body{background:#fff} main{margin:0;padding:0;background:#fff}
+  section{break-inside:avoid-page;padding:20px 0}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} html{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="5"/><circle cx="9" cy="13" r="1.6" fill="currentColor"/><circle cx="15" cy="13" r="1.6" fill="currentColor"/><path d="M8 7V5h8v2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-4A13 13 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M17 6l3 3M14 9l2 2"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.3-2.3a4 4 0 0 0-5-5L2 10l8-8z" transform="scale(.9) translate(1.5 1.5)"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+    <symbol id="i-hook" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  </defs>
+</svg>
+
+<button id="menuBtn" aria-label="Open menu"><svg><use href="#i-menu"/></svg></button>
+
+<nav id="side" aria-label="Sections">
+  <div class="brand"><svg><use href="#i-logo"/></svg><span class="lbl">Copilot SDK<small>The cookbook</small></span></div>
+  <div class="search"><svg><use href="#i-search"/></svg><input id="filter" type="search" placeholder="Search sections" aria-label="Filter topics"></div>
+  <ul id="navlist">
+    <li><a href="#start-here"><svg><use href="#i-book"/></svg><span class="lbl">Start here</span></a></li>
+    <li><a href="#quick-start"><svg><use href="#i-rocket"/></svg><span class="lbl">Quick start</span></a></li>
+    <li><a href="#client"><svg><use href="#i-plug"/></svg><span class="lbl">The client</span></a></li>
+    <li><a href="#sessions"><svg><use href="#i-chat"/></svg><span class="lbl">Sessions</span></a></li>
+    <li><a href="#messages"><svg><use href="#i-send"/></svg><span class="lbl">Send messages</span></a></li>
+    <li><a href="#models"><svg><use href="#i-cpu"/></svg><span class="lbl">Models</span></a></li>
+    <li><a href="#providers"><svg><use href="#i-key"/></svg><span class="lbl">Your own provider (BYOK)</span></a></li>
+    <li><a href="#tools"><svg><use href="#i-wrench"/></svg><span class="lbl">Tools</span></a></li>
+    <li><a href="#permissions"><svg><use href="#i-shield"/></svg><span class="lbl">Permissions</span></a></li>
+    <li><a href="#interaction"><svg><use href="#i-user"/></svg><span class="lbl">Ask the user</span></a></li>
+    <li><a href="#events"><svg><use href="#i-bell"/></svg><span class="lbl">Events &amp; streaming</span></a></li>
+    <li><a href="#hooks"><svg><use href="#i-hook"/></svg><span class="lbl">Hooks</span></a></li>
+    <li><a href="#system-message"><svg><use href="#i-file"/></svg><span class="lbl">System message</span></a></li>
+    <li><a href="#agents-skills"><svg><use href="#i-users"/></svg><span class="lbl">Agents &amp; skills</span></a></li>
+    <li><a href="#mcp"><svg><use href="#i-server"/></svg><span class="lbl">MCP servers</span></a></li>
+    <li><a href="#state"><svg><use href="#i-db"/></svg><span class="lbl">State &amp; memory</span></a></li>
+    <li><a href="#files-git"><svg><use href="#i-folder"/></svg><span class="lbl">Files, Git &amp; instructions</span></a></li>
+    <li><a href="#execution"><svg><use href="#i-gauge"/></svg><span class="lbl">Limits &amp; other options</span></a></li>
+    <li><a href="#telemetry"><svg><use href="#i-chart"/></svg><span class="lbl">Telemetry &amp; network</span></a></li>
+    <li><a href="#troubleshooting"><svg><use href="#i-alert"/></svg><span class="lbl">Errors &amp; fixes</span></a></li>
+    <li><a href="#glossary"><svg><use href="#i-list"/></svg><span class="lbl">Glossary</span></a></li>
+  </ul>
+  <div class="navfoot"><span class="dot">●</span><span class="lbl">SDK 2.0.5 · runtime 1.0.118</span></div>
+</nav>
+
+<main>
+<svg class="mascot" viewBox="0 0 150 104" aria-hidden="true">
+  <line x1="75" y1="24" x2="75" y2="9" stroke="#22164f" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="75" cy="9" r="7" fill="#b49bff" stroke="#22164f" stroke-width="3"/>
+  <rect x="6" y="52" width="18" height="30" rx="7" fill="#22164f"/><rect x="126" y="52" width="18" height="30" rx="7" fill="#22164f"/>
+  <rect x="18" y="22" width="114" height="86" rx="40" fill="#22164f"/>
+  <rect x="33" y="40" width="84" height="46" rx="23" fill="#ffffff"/>
+  <path d="M50 67q9-13 18 0M82 67q9-13 18 0" fill="none" stroke="#22164f" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="45" cy="77" r="4.5" fill="#d6cbff"/><circle cx="105" cy="77" r="4.5" fill="#d6cbff"/>
+</svg>
+<header class="hero">
+  <h1>Talk to Copilot from your code.</h1>
+  <p>A friendly guide to the Copilot SDK for Node.js. Start with the quick start, then explore every option, one topic at a time.</p>
+  <div class="btns"><a class="btn dark" href="#quick-start">Start the quick start</a><a class="btn soft" href="#whats-inside">Browse all topics</a></div>
+  <div class="meta"><span>SDK <b>2.0.5</b></span><span>Runtime <b>1.0.118</b></span><span>Node <b>20.19+ or 22.12+</b></span></div>
+</header>
+<div class="scene" aria-hidden="true"><svg viewBox="0 0 1000 232">
+  <line x1="40" y1="214" x2="1000" y2="214" stroke="#22164f" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- plant -->
+  <path d="M128 150C104 118 96 82 112 52C128 82 136 118 128 150Z" fill="#ffffff" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M130 150C138 108 160 86 186 78C178 108 158 134 130 150Z" fill="#ffffff" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M126 150C104 132 80 128 62 136C80 150 104 156 126 150Z" fill="#ffffff" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M120 112q4 18 8 38M156 104q-12 20-26 46" fill="none" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M92 150h76l-10 64h-56z" fill="#d6cbff" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- person -->
+  <path d="M262 214c0-46 26-68 68-68s68 22 68 68" fill="#22164f"/>
+  <circle cx="330" cy="110" r="28" fill="#f6d8c6" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M302 108c-4-26 16-38 32-34 20-2 30 14 24 34-6-12-18-14-28-10-10-4-22 0-28 10z" fill="#22164f"/>
+  <circle cx="321" cy="114" r="2.6" fill="#22164f"/><circle cx="341" cy="114" r="2.6" fill="#22164f"/>
+  <path d="M322 125q9 7 18 0" fill="none" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="278" y="158" width="108" height="56" rx="8" fill="#d6cbff" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="332" cy="186" r="9" fill="#ffffff" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- mug -->
+  <path d="M414 186h26v22a6 6 0 0 1-6 6h-14a6 6 0 0 1-6-6z" fill="#ffffff" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M440 192h5a6 6 0 0 1 0 12h-5M422 178q3-6 0-12M432 178q3-6 0-12" fill="none" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- robot buddy -->
+  <rect x="488" y="172" width="56" height="42" rx="12" fill="#ffffff" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M544 186l22-18 6-18" fill="none" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="573" cy="146" r="6" fill="#ffffff" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M488 190l-14 12" fill="none" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="516" y1="122" x2="516" y2="108" fill="none" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="516" cy="104" r="5" fill="#d6cbff" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="480" y="122" width="72" height="52" rx="22" fill="#22164f"/>
+  <rect x="490" y="133" width="52" height="30" rx="15" fill="#ffffff"/>
+  <path d="M500 152q5-7 10 0M522 152q5-7 10 0" fill="none" stroke="#22164f" stroke-width="3" stroke-linecap="round"/>
+  <!-- speech bubble -->
+  <rect x="598" y="70" width="170" height="50" rx="25" fill="#ffffff" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M618 118l-14 20 30-18" fill="#ffffff" stroke="#22164f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="683" y="102" text-anchor="middle" font-family="Avenir Next,Segoe UI,Arial,sans-serif" font-size="20" font-weight="700" fill="#22164f">2 + 2 = 4 ✓</text>
+  <!-- sparkles -->
+  <path d="M420 70l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM820 150l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM238 60l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#d6cbff" stroke="#22164f" stroke-width="1.8" stroke-linejoin="round"/>
+</svg></div>
+<div class="overview" id="whats-inside">
+  <h2>What's inside</h2>
+  <div class="grid">
+    <a class="tile" href="#start-here"><span class="ic"><svg><use href="#i-book"/></svg></span><b>Start here</b><span>What the SDK is and how to read this guide.</span></a>
+    <a class="tile" href="#quick-start"><span class="ic"><svg><use href="#i-rocket"/></svg></span><b>Quick start</b><span>Get your first reply in seven short steps.</span></a>
+    <a class="tile" href="#client"><span class="ic"><svg><use href="#i-plug"/></svg></span><b>The client</b><span>Connect to Copilot and choose a runtime.</span></a>
+    <a class="tile" href="#sessions"><span class="ic"><svg><use href="#i-chat"/></svg></span><b>Sessions</b><span>Start, resume and manage conversations.</span></a>
+    <a class="tile" href="#messages"><span class="ic"><svg><use href="#i-send"/></svg></span><b>Send messages</b><span>Send prompts, files and images.</span></a>
+    <a class="tile" href="#models"><span class="ic"><svg><use href="#i-cpu"/></svg></span><b>Models</b><span>Pick a model and tune how it thinks.</span></a>
+    <a class="tile" href="#providers"><span class="ic"><svg><use href="#i-key"/></svg></span><b>Your own provider (BYOK)</b><span>Use OpenAI, Azure, Ollama and more.</span></a>
+    <a class="tile" href="#tools"><span class="ic"><svg><use href="#i-wrench"/></svg></span><b>Tools</b><span>Let Copilot call functions in your code.</span></a>
+    <a class="tile" href="#permissions"><span class="ic"><svg><use href="#i-shield"/></svg></span><b>Permissions</b><span>Decide what Copilot is allowed to do.</span></a>
+    <a class="tile" href="#interaction"><span class="ic"><svg><use href="#i-user"/></svg></span><b>Ask the user</b><span>Ask people questions and show forms.</span></a>
+    <a class="tile" href="#events"><span class="ic"><svg><use href="#i-bell"/></svg></span><b>Events &amp; streaming</b><span>Watch replies arrive as they are written.</span></a>
+    <a class="tile" href="#hooks"><span class="ic"><svg><use href="#i-hook"/></svg></span><b>Hooks</b><span>Check or change each step of the agent.</span></a>
+    <a class="tile" href="#system-message"><span class="ic"><svg><use href="#i-file"/></svg></span><b>System message</b><span>Change the model's basic instructions.</span></a>
+    <a class="tile" href="#agents-skills"><span class="ic"><svg><use href="#i-users"/></svg></span><b>Agents &amp; skills</b><span>Add helper agents and reusable skills.</span></a>
+    <a class="tile" href="#mcp"><span class="ic"><svg><use href="#i-server"/></svg></span><b>MCP servers</b><span>Connect more tools through MCP servers.</span></a>
+    <a class="tile" href="#state"><span class="ic"><svg><use href="#i-db"/></svg></span><b>State &amp; memory</b><span>Control history, compaction and memory.</span></a>
+    <a class="tile" href="#files-git"><span class="ic"><svg><use href="#i-folder"/></svg></span><b>Files, Git &amp; instructions</b><span>Folders, Git and instruction files.</span></a>
+    <a class="tile" href="#execution"><span class="ic"><svg><use href="#i-gauge"/></svg></span><b>Limits &amp; other options</b><span>Limits, autopilot and special features.</span></a>
+    <a class="tile" href="#telemetry"><span class="ic"><svg><use href="#i-chart"/></svg></span><b>Telemetry &amp; network</b><span>Traces, logs and proxy settings.</span></a>
+    <a class="tile" href="#troubleshooting"><span class="ic"><svg><use href="#i-alert"/></svg></span><b>Errors &amp; fixes</b><span>Common problems and how to fix them.</span></a>
+    <a class="tile" href="#glossary"><span class="ic"><svg><use href="#i-list"/></svg></span><b>Glossary</b><span>Short meanings of the words used here.</span></a>
+  </div>
+</div>
+
+<!-- ============ START HERE ============ -->
+<section id="start-here">
+  <h2><svg><use href="#i-book"/></svg>Start here</h2>
+  <p class="lede">This cookbook shows you how to use the Copilot SDK. You do not need to know about AI before you start.</p>
+
+  <h3>What the SDK does</h3>
+  <p>The Copilot SDK lets your Node.js program talk to GitHub Copilot. Your program sends a message. Copilot reads it and replies. Copilot can also use tools, for example to read files or run commands.</p>
+  <p>The SDK includes the Copilot runtime. You do not need to install the Copilot CLI separately.</p>
+
+  <h3>The main parts</h3>
+  <div class="cards">
+    <div class="card"><b>Client</b>The connection to Copilot. You make one client for your program.</div>
+    <div class="card"><b>Session</b>One conversation. A session keeps the history of the messages.</div>
+    <div class="card"><b>Model</b>The AI that writes the replies, for example <code>gpt-5</code>.</div>
+    <div class="card"><b>Prompt</b>The text that you send to the model.</div>
+    <div class="card"><b>Tool</b>A function that the model can ask to run.</div>
+    <div class="card"><b>Event</b>A notice from the session, for example "a reply is ready".</div>
+  </div>
+
+  <h3>How to read the tables</h3>
+  <p>Each section has tables of options. Each row shows one option.</p>
+  <div class="legend">
+    <span><span class="b r">Required</span> You must give this option.</span>
+    <span><span class="b o">Optional</span> You can leave this option out. The SDK then uses a default.</span>
+    <span><span class="b x">Experimental</span> This option can change in a future release.</span>
+  </div>
+  <p>A dot in a name shows a group. For example, <code>permissions.onRequest</code> means:</p>
+  <div class="codewrap"><pre><code>{ permissions: { onRequest: approveAll } }</code></pre></div>
+  <p>The type column uses TypeScript words. <code>string</code> is text. <code>number</code> is a number. <code>boolean</code> is <code>true</code> or <code>false</code>. <code>string[]</code> is a list of text. A <code>"a" | "b"</code> value means "use one of these".</p>
+</section>
+
+<!-- ============ QUICK START ============ -->
+<section id="quick-start">
+  <h2><svg><use href="#i-rocket"/></svg>Quick start</h2>
+  <p class="lede">Do these steps to get your first reply from Copilot.</p>
+
+  <h3>Step 1 — Check what you need</h3>
+  <ul class="plain">
+    <li><b>Node.js</b> version 20.19 or newer in the 20 line, or version 22.12 or newer. To see your version, run <code>node --version</code>.</li>
+    <li><b>A GitHub account with Copilot access.</b></li>
+    <li><b>A sign-in.</b> The SDK uses your stored Copilot or GitHub CLI (<code>gh</code>) sign-in. You can also set a token in one of these environment variables: <code>COPILOT_GITHUB_TOKEN</code>, <code>GH_TOKEN</code> or <code>GITHUB_TOKEN</code>.</li>
+  </ul>
+
+  <h3>Step 2 — Install the package</h3>
+  <p>Open a terminal in your project folder. Run this command:</p>
+  <div class="codewrap"><pre><code>npm install @microsoft/copilot-sdk</code></pre></div>
+  <p>The package already contains the Copilot runtime for your computer. It does not download it again when it starts.</p>
+
+  <h3>Step 3 — Write your first program</h3>
+  <p>Make a file with the name <code>hello.mjs</code>. The <code>.mjs</code> ending lets you use <code>import</code> and <code>await</code> at the top level. Copy this code into the file:</p>
+  <div class="codewrap"><pre><code>import { CopilotClient, approveAll } from "@microsoft/copilot-sdk";
+
+// 1. Make the client and start it.
+const client = new CopilotClient({ mode: "coding-agent" });
+await client.start();
+
+// 2. Make a session (one conversation).
+const session = await client.createSession({
+    permissions: { onRequest: approveAll }, // Let Copilot use its tools.
+});
+
+// 3. Send a prompt and wait for the reply.
+const reply = await session.sendAndWait({ prompt: "What is 2 + 2?" });
+console.log(reply?.data.content);
+
+// 4. Close the session and stop the client.
+await session.disconnect();
+await client.stop();</code></pre></div>
+
+  <h3>Step 4 — Run the program</h3>
+  <div class="codewrap"><pre><code>node hello.mjs</code></pre></div>
+  <p>The terminal shows the reply from Copilot.</p>
+
+  <div class="warn"><strong>Be careful with approveAll</strong><code>approveAll</code> lets Copilot run every tool without a question. This includes shell commands and file changes. Use it only for tests on your own computer. See <a href="#permissions">Permissions</a> for a safer handler.</div>
+
+  <h3>Step 5 — See the reply as it is written (streaming)</h3>
+  <p>Set <code>events.streaming</code> to <code>true</code>. Then listen for the <code>assistant.message_delta</code> event. Each event gives you a small part of the reply.</p>
+  <div class="codewrap"><pre><code>const session = await client.createSession({
+    permissions: { onRequest: approveAll },
+    events: { streaming: true },
+});
+
+session.on("assistant.message_delta", (event) =&gt; {
+    process.stdout.write(event.data.deltaContent);
+});
+
+await session.sendAndWait({ prompt: "Tell me a short story." });</code></pre></div>
+
+  <h3>Step 6 — Find the models that you can use</h3>
+  <div class="codewrap"><pre><code>const models = await client.listModels();
+for (const m of models) console.log(m.id);</code></pre></div>
+  <p>Use one of these IDs as the <code>model</code> option when you make a session. If you do not set a model, the runtime selects one for you.</p>
+
+  <h3>Step 7 — Give Copilot your own tool</h3>
+  <div class="codewrap"><pre><code>import { CopilotClient, approveAll, defineTool } from "@microsoft/copilot-sdk";
+
+const getWeather = defineTool("get_weather", {
+    description: "Get the weather for a city",
+    parameters: {
+        type: "object",
+        properties: { city: { type: "string", description: "City name" } },
+        required: ["city"],
+    },
+    handler: async ({ city }) =&gt; `It is sunny in ${city}.`,
+});
+
+const session = await client.createSession({
+    permissions: { onRequest: approveAll },
+    tools: { definitions: [getWeather] },
+});
+
+const reply = await session.sendAndWait({ prompt: "What is the weather in Paris?" });
+console.log(reply?.data.content);</code></pre></div>
+
+  <div class="note"><strong>Tip: automatic clean-up</strong>In TypeScript 5.2+ or Node.js 20+, you can write <code>await using session = await client.createSession({...})</code>. The session then disconnects automatically at the end of the block. The client supports this too.</div>
+</section>
+
+<!-- ============ CLIENT ============ -->
+<section id="client">
+  <h2><svg><use href="#i-plug"/></svg>The client</h2>
+  <p class="lede">The client connects your program to the Copilot runtime. Make one client. Use it for all your sessions.</p>
+
+  <div class="codewrap"><pre><code>import { CopilotClient, RuntimeConnection } from "@microsoft/copilot-sdk";
+
+const client = new CopilotClient({
+    mode: "coding-agent",
+    runtime: RuntimeConnection.forDefault(),
+    observability: { logLevel: "warning" },
+});
+await client.start();</code></pre></div>
+
+  <h3>Client options — <code>new CopilotClient(options)</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>mode</code></td><td><code>"coding-agent" | "empty"</code></td><td><span class="b r">Required</span></td><td>Sets the defaults. <code>"coding-agent"</code> acts like the Copilot CLI: most features are on. <code>"empty"</code> turns optional features off. You must then turn on each feature that you need. Use <code>"empty"</code> for servers with many users.</td></tr>
+    <tr><td><code>runtime</code></td><td><code>RuntimeConnection</code></td><td><span class="b o">Optional</span></td><td>Sets how the client connects to the runtime. Make it with a <code>RuntimeConnection</code> factory (see below). Default: <code>RuntimeConnection.forDefault()</code>, which runs the runtime inside your process.</td></tr>
+    <tr><td><code>github.token</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A GitHub token for sign-in. This token has priority over other sign-in methods.</td></tr>
+    <tr><td><code>github.useLoggedInUser</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Uses your stored sign-in or the <code>gh</code> CLI sign-in. Default: <code>true</code>, but <code>false</code> when you give <code>github.token</code>. When <code>false</code>, token environment variables are ignored.</td></tr>
+    <tr><td><code>github.clientId</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>Your own GitHub OAuth app client ID for sign-in. Leave it out to use the built-in app.</td></tr>
+    <tr><td><code>github.clientSecret</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The secret for <code>github.clientId</code>. Needed only for browser sign-in.</td></tr>
+    <tr><td><code>github.onTelemetry</code></td><td><code>(notification) =&gt; void</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Receives GitHub telemetry events from the runtime.</td></tr>
+    <tr><td><code>models.onListModels</code></td><td><code>() =&gt; Model[]</code></td><td><span class="b o">Optional</span></td><td>Supplies your own model list. <code>client.listModels()</code> then calls this function. Use it with a custom provider.</td></tr>
+    <tr><td><code>models.requestHandler</code></td><td><code>CopilotRequestHandler</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Sends every model request (HTTP, streaming and WebSocket) through your code. Use it to inspect or change requests.</td></tr>
+    <tr><td><code>observability.logLevel</code></td><td><code>"none" | "error" | "warning" | "info" | "debug" | "all"</code></td><td><span class="b o">Optional</span></td><td>Sets how much the runtime writes to its log. Default: <code>"info"</code>.</td></tr>
+    <tr><td><code>observability.telemetry</code></td><td><code>TelemetryConfig</code></td><td><span class="b o">Optional</span></td><td>Turns on OpenTelemetry traces. See <a href="#telemetry">Telemetry</a>.</td></tr>
+    <tr><td><code>observability.onGetTraceContext</code></td><td><code>() =&gt; TraceContext</code></td><td><span class="b o">Optional</span></td><td>Links your own trace spans to the runtime spans. Most users do not need this.</td></tr>
+    <tr><td><code>network</code></td><td><code>NetworkConfig</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Lets your program decide proxies and supply proxy sign-in. See <a href="#telemetry">Network</a>.</td></tr>
+    <tr><td><code>sessionFs</code></td><td><code>SessionFsConfig</code></td><td><span class="b o">Optional</span></td><td>Stores session files in your own storage, not on the local disk. Required in <code>"empty"</code> mode if you do not set <code>baseDirectory</code>.</td></tr>
+    <tr><td><code>resolveSessionFsProvider</code></td><td><code>(sessionId) =&gt; SessionFsProvider</code></td><td><span class="b o">Optional</span></td><td>Finds the storage for a session that has no open handle. Needs <code>sessionFs</code>.</td></tr>
+    <tr><td><code>plugins.builtinDirectories</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Absolute paths to trusted plugin folders that your app includes.</td></tr>
+    <tr><td><code>extensions.launchProvider</code></td><td><code>ExtensionLaunchProvider</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Decides how extensions start.</td></tr>
+    <tr><td><code>installations.confirmationHandler</code></td><td><code>InstallationConfirmationHandler</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Asks a person to confirm installs of MCP servers, skills or plugins. Return <code>"confirm"</code>, <code>"decline"</code> or <code>"cancel"</code>.</td></tr>
+    <tr><td><code>sessionHandoff</code></td><td>handlers object</td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Receives progress for a handoff of a session to a remote location.</td></tr>
+    <tr><td><code>clientInfo</code></td><td><code>{ applicationName?, applicationVersion?, integrationName?, integrationVersion? }</code></td><td><span class="b o">Optional</span></td><td>Names your app for telemetry. All fields are optional.</td></tr>
+    <tr><td><code>entra</code></td><td><code>{ clientId, matsAppName?, oneAuthApplicationId?, tokenProvider? }</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Your Microsoft Entra app registration for Entra sign-in.</td></tr>
+  </table></div>
+
+  <h3>Connection types — <code>RuntimeConnection</code></h3>
+  <p>Use one of these factory functions for the <code>runtime</code> option.</p>
+  <div class="tw"><table>
+    <tr><th>Factory</th><th>When to use it</th></tr>
+    <tr><td><code>RuntimeConnection.forDefault(opts?)</code></td><td>Uses the default. This is in-process, unless the <code>COPILOT_SDK_DEFAULT_CONNECTION</code> environment variable is <code>stdio</code>.</td></tr>
+    <tr><td><code>RuntimeConnection.forInProcess(opts?)</code></td><td>Runs the runtime inside your Node.js process. You cannot set <code>env</code> or <code>workingDirectory</code> here. Set a working directory for each session instead.</td></tr>
+    <tr><td><code>RuntimeConnection.forSpawnedStdio(opts?)</code></td><td>Starts the runtime as a separate process. Talks to it through standard input and output.</td></tr>
+    <tr><td><code>RuntimeConnection.forSpawnedTcp(opts?)</code></td><td>Starts the runtime as a separate process that listens on a TCP port.</td></tr>
+    <tr><td><code>RuntimeConnection.forTcp(host, port, opts?)</code></td><td>Connects to a runtime that already runs. You cannot use <code>github.token</code> or <code>github.useLoggedInUser</code> with this.</td></tr>
+  </table></div>
+
+  <h4>Connection arguments</h4>
+  <div class="tw"><table>
+    <tr><th>Argument</th><th>Type</th><th>Need</th><th>Used by</th><th>What it does</th></tr>
+    <tr><td><code>baseDirectory</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>all except forTcp</td><td>Folder for Copilot data (sessions, settings). Default: <code>~/.copilot</code>.</td></tr>
+    <tr><td><code>sessionIdleTimeoutSeconds</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>all except forTcp</td><td>Closes sessions that have no activity for this many seconds. <code>0</code> or no value: sessions stay open.</td></tr>
+    <tr><td><code>runOnUiThread</code></td><td><code>(action) =&gt; void</code></td><td><span class="b o">Optional</span></td><td>forInProcess</td><td>Runs runtime callbacks on your UI thread.</td></tr>
+    <tr><td><code>path</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>spawned</td><td>Path to a runtime program. Default: the runtime in the package, or <code>COPILOT_CLI_PATH</code>.</td></tr>
+    <tr><td><code>args</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>spawned</td><td>Extra command-line arguments for the runtime.</td></tr>
+    <tr><td><code>env</code></td><td><code>Record&lt;string,string&gt;</code></td><td><span class="b o">Optional</span></td><td>spawned</td><td>Environment variables for the runtime. This replaces the inherited list. <code>{}</code> starts with no variables.</td></tr>
+    <tr><td><code>workingDirectory</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>spawned</td><td>Start folder for the runtime process. Default: the current folder.</td></tr>
+    <tr><td><code>port</code></td><td><code>number</code></td><td><span class="b o">Optional</span> / <span class="b r">Required</span> for forTcp</td><td>forSpawnedTcp, forTcp</td><td>TCP port. <code>0</code> (default for spawned) picks a free port.</td></tr>
+    <tr><td><code>host</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>forTcp</td><td>Host name or IP address. Do not add a scheme, port or path.</td></tr>
+    <tr><td><code>connectionToken</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>forSpawnedTcp, forTcp</td><td>A shared secret that protects the TCP connection.</td></tr>
+  </table></div>
+
+  <h3>Client methods</h3>
+  <div class="tw"><table>
+    <tr><th>Method</th><th>Arguments</th><th>What it does</th></tr>
+    <tr><td><code>start()</code></td><td>none</td><td>Starts the runtime and connects to it. Call it before you make a session.</td></tr>
+    <tr><td><code>stop()</code></td><td>none</td><td>Closes all sessions and stops the runtime. Returns a list of errors, if there were any.</td></tr>
+    <tr><td><code>forceStop()</code></td><td>none</td><td>Stops immediately without clean-up. Use it when <code>stop()</code> takes too long.</td></tr>
+    <tr><td><code>createSession(options)</code></td><td><code>CreateSessionOptions</code> <span class="b r">Required</span> (it can be <code>{}</code>)</td><td>Makes a new conversation. See <a href="#sessions">Sessions</a>.</td></tr>
+    <tr><td><code>resumeSession(id, options)</code></td><td><code>sessionId</code> <span class="b r">Required</span>, <code>ResumeSessionOptions</code> <span class="b r">Required</span></td><td>Opens a saved conversation again.</td></tr>
+    <tr><td><code>listSessions(filter?)</code></td><td><code>{ workingDirectory?, gitRoot?, repository?, branch? }</code> <span class="b o">Optional</span></td><td>Lists saved sessions. The filter limits the list.</td></tr>
+    <tr><td><code>getSessionMetadata(id)</code></td><td><code>sessionId</code> <span class="b r">Required</span></td><td>Gets the data for one session, or <code>undefined</code>.</td></tr>
+    <tr><td><code>getLastSessionId()</code></td><td>none</td><td>Gets the ID of the most recent session.</td></tr>
+    <tr><td><code>deleteSession(id)</code></td><td><code>sessionId</code> <span class="b r">Required</span></td><td>Deletes a session and its data from the disk.</td></tr>
+    <tr><td><code>listModels()</code></td><td>none</td><td>Lists the models that you can use.</td></tr>
+    <tr><td><code>ping(message?)</code></td><td><code>string</code> <span class="b o">Optional</span></td><td>Checks the connection. Returns the message and a timestamp.</td></tr>
+    <tr><td><code>getStatus()</code></td><td>none</td><td>Gets the runtime version and protocol version.</td></tr>
+    <tr><td><code>getAuthStatus()</code></td><td>none</td><td>Tells you if you are signed in, and as which user.</td></tr>
+    <tr><td><code>getForegroundSessionId()</code></td><td>none</td><td>Gets the session that the user interface shows now.</td></tr>
+    <tr><td><code>setForegroundSessionId(id)</code></td><td><code>sessionId</code> <span class="b r">Required</span></td><td>Asks the user interface to show a session.</td></tr>
+    <tr><td><code>onLifecycle(type?, handler)</code></td><td>event type <span class="b o">Optional</span>, handler <span class="b r">Required</span></td><td>Listens for session lifecycle events: <code>session.created</code>, <code>session.deleted</code>, <code>session.updated</code>, <code>session.foreground</code>, <code>session.background</code>. Returns a function that stops the listener.</td></tr>
+    <tr><td><code>startAhpHost(options)</code></td><td><code>AhpHostOptions</code> <span class="b r">Required</span></td><td><span class="b x">Exp.</span> Starts an Agent Host Protocol server, so other apps can connect to this runtime.</td></tr>
+    <tr><td><code>rpc</code></td><td>property</td><td>Low-level access to every runtime method. Use it only when no simple method exists.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ SESSIONS ============ -->
+<section id="sessions">
+  <h2><svg><use href="#i-chat"/></svg>Sessions</h2>
+  <p class="lede">A session is one conversation. It keeps the messages, the settings and the tools for that conversation.</p>
+
+  <div class="codewrap"><pre><code>const session = await client.createSession({
+    name: "my-first-chat",
+    model: "gpt-5",
+    workingDirectory: "/path/to/my/project",
+    permissions: { onRequest: approveAll },
+});</code></pre></div>
+
+  <p>All session options are optional. The options are in groups. This section shows the general options. Each other group has its own section in this cookbook.</p>
+
+  <h3>General options — <code>createSession(options)</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>sessionId</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>Your own ID for the session. Default: the runtime makes an ID.</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A name for the session. Max. 100 characters, no quotes, no spaces at the start or end. A named session is saved immediately. Local sessions only.</td></tr>
+    <tr><td><code>model</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The model to use, for example <code>"gpt-5"</code> or <code>"auto"</code>. Required when you use your own provider.</td></tr>
+    <tr><td><code>workingDirectory</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The project folder. Tools work relative to this folder. Default: the runtime folder.</td></tr>
+    <tr><td><code>clientName</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The name of your app. It goes in the User-Agent header.</td></tr>
+    <tr><td><code>configDirectory</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A different folder for settings and state.</td></tr>
+    <tr><td><code>enableConfigDiscovery</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Lets the runtime find settings files by itself. Options that you set have priority. Default: <code>false</code>.</td></tr>
+    <tr><td><code>sessionLifecycleMode</code></td><td><code>"interactive" | "per-turn"</code></td><td><span class="b o">Optional</span></td><td>When session-end hooks run. <code>"interactive"</code>: at shutdown. <code>"per-turn"</code>: after each turn.</td></tr>
+    <tr><td><code>cloud</code></td><td><code>{ repository?: { owner, name, branch? } }</code></td><td><span class="b o">Optional</span></td><td>Makes the session in the cloud, not on your computer.</td></tr>
+    <tr><td><code>diagnostics</code></td><td><code>DiagnosticsConfiguration</code></td><td><span class="b o">Optional</span></td><td>Records MCP diagnostic data. The data can contain private values. Do not upload it.</td></tr>
+    <tr><td><code>extensionSources</code></td><td><code>ExtensionSources</code></td><td><span class="b o">Optional</span></td><td>Selects where the runtime looks for extensions.</td></tr>
+    <tr><td><code>extensionPaths</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Paths to extension modules that you trust.</td></tr>
+  </table></div>
+
+  <h4>Option groups</h4>
+  <div class="tw"><table>
+    <tr><th>Group</th><th>Section</th></tr>
+    <tr><td><code>inference</code>, <code>policy</code>, <code>github.capi</code></td><td><a href="#models">Models</a> and <a href="#providers">Your own provider</a></td></tr>
+    <tr><td><code>tools</code></td><td><a href="#tools">Tools</a></td></tr>
+    <tr><td><code>permissions</code></td><td><a href="#permissions">Permissions</a></td></tr>
+    <tr><td><code>interaction</code></td><td><a href="#interaction">Ask the user</a></td></tr>
+    <tr><td><code>events</code></td><td><a href="#events">Events &amp; streaming</a></td></tr>
+    <tr><td><code>hooks</code></td><td><a href="#hooks">Hooks</a></td></tr>
+    <tr><td><code>systemMessage</code></td><td><a href="#system-message">System message</a></td></tr>
+    <tr><td><code>agents</code>, <code>skills</code></td><td><a href="#agents-skills">Agents &amp; skills</a></td></tr>
+    <tr><td><code>mcp</code>, <code>github.mcp</code></td><td><a href="#mcp">MCP servers</a></td></tr>
+    <tr><td><code>state</code></td><td><a href="#state">State &amp; memory</a></td></tr>
+    <tr><td><code>filesystem</code>, <code>git</code>, <code>instructions</code>, <code>plugins</code></td><td><a href="#files-git">Files, Git &amp; instructions</a></td></tr>
+    <tr><td><code>execution</code>, <code>experiments</code>, <code>canvases</code>, <code>extensions</code>, <code>github</code></td><td><a href="#execution">Limits &amp; other options</a></td></tr>
+  </table></div>
+
+  <h3>Resume a session — <code>resumeSession(sessionId, options)</code></h3>
+  <p>Use this to continue an old conversation. It accepts the same options as <code>createSession</code>, except <code>sessionId</code>, <code>name</code>, <code>cloud</code>, <code>filesystem.trustWorkingDirectory</code> and <code>instructions.refreshCustomInstructions</code>. It also accepts these options:</p>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>allowTranscriptRecovery</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Lets the runtime repair a damaged history file. Default: <code>true</code>.</td></tr>
+    <tr><td><code>suppressResumeEvent</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Does not send the <code>session.resume</code> event. Default: <code>false</code>.</td></tr>
+    <tr><td><code>continuePendingWork</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Continues tool calls and permission questions that were not complete. Default: <code>false</code> (they stop).</td></tr>
+    <tr><td><code>canvases.open</code></td><td><code>OpenCanvasInstance[]</code></td><td><span class="b o">Optional</span></td><td>Opens the canvases again that were open before.</td></tr>
+  </table></div>
+  <div class="note"><strong>Supply handlers again</strong>Functions (handlers, tools, providers) are not saved with the session. Give them again when you resume.</div>
+  <div class="codewrap"><pre><code>const session = await client.resumeSession("my-session-id", {
+    permissions: { onRequest: approveAll },
+});</code></pre></div>
+
+  <h3>Session properties</h3>
+  <div class="tw"><table>
+    <tr><th>Property</th><th>What it gives you</th></tr>
+    <tr><td><code>sessionId</code></td><td>The ID of the session.</td></tr>
+    <tr><td><code>workspacePath</code></td><td>The folder for checkpoints, <code>plan.md</code> and files. Set only when infinite sessions are on.</td></tr>
+    <tr><td><code>capabilities</code></td><td>The features that the host supports, for example <code>capabilities.ui?.elicitation</code>. It updates automatically.</td></tr>
+    <tr><td><code>ui</code></td><td>Dialog methods: <code>confirm</code>, <code>select</code>, <code>input</code>, <code>elicitation</code>. See <a href="#interaction">Ask the user</a>.</td></tr>
+    <tr><td><code>permissionModeResult</code></td><td>Tells you if <code>permissions.mode</code> was applied.</td></tr>
+    <tr><td><code>transcriptRecovery</code></td><td>Details of a history repair during resume, if one occurred.</td></tr>
+    <tr><td><code>openCanvases</code></td><td>The canvases that are open now.</td></tr>
+    <tr><td><code>workflow</code></td><td><span class="b x">Exp.</span> Runs multi-step workflows.</td></tr>
+    <tr><td><code>rpc</code></td><td>Low-level access to every session method.</td></tr>
+  </table></div>
+
+  <h3>Session methods</h3>
+  <div class="tw"><table>
+    <tr><th>Method</th><th>Arguments</th><th>What it does</th></tr>
+    <tr><td><code>send(options)</code></td><td><code>MessageOptions</code> or a <code>string</code> <span class="b r">Required</span></td><td>Sends a message. Does not wait for the reply. Returns the message ID.</td></tr>
+    <tr><td><code>sendAndWait(options, timeout?)</code></td><td>message <span class="b r">Required</span>, timeout in ms <span class="b o">Optional</span></td><td>Sends a message and waits for the final reply.</td></tr>
+    <tr><td><code>sendAndWait(options, schema, timeout?)</code></td><td>message <span class="b r">Required</span>, Zod schema <span class="b r">Required</span>, timeout <span class="b o">Optional</span></td><td>Sends a message and returns a typed object. See <a href="#messages">Send messages</a>.</td></tr>
+    <tr><td><code>on(type, handler)</code></td><td>event type <span class="b o">Optional</span>, handler <span class="b r">Required</span></td><td>Listens for events. Returns a function that stops the listener.</td></tr>
+    <tr><td><code>abort()</code></td><td>none</td><td>Stops the work on the current message.</td></tr>
+    <tr><td><code>setModel(model, options?)</code></td><td>model <span class="b r">Required</span>, <code>{ reasoningEffort?, autoTier?, fusionTier? }</code> <span class="b o">Optional</span></td><td>Changes the model for the next message. The history stays.</td></tr>
+    <tr><td><code>setAutoTier(tier)</code></td><td><code>"efficiency" | "balance" | "intelligence" | "fast" | null</code></td><td>Changes the routing preference for the <code>auto</code> model.</td></tr>
+    <tr><td><code>setFusionTier(tier)</code></td><td><code>"standard" | "high" | "max"</code></td><td>Changes the Copilot Fusion tier.</td></tr>
+    <tr><td><code>setTools(tools)</code></td><td><code>Tool[]</code> <span class="b r">Required</span></td><td><span class="b x">Exp.</span> Replaces your tools. <code>[]</code> removes all your tools.</td></tr>
+    <tr><td><code>getEvents()</code></td><td>none</td><td>Gets all events and messages of the session.</td></tr>
+    <tr><td><code>getRawEvents()</code></td><td>none</td><td>Gets the events in their raw saved form.</td></tr>
+    <tr><td><code>disconnect()</code></td><td>none</td><td>Closes the session. The data stays on the disk, so you can resume later.</td></tr>
+    <tr><td><code>setSessionCreationHandler(handler?)</code></td><td>handler <span class="b o">Optional</span></td><td>Lets the agent ask your app to make new sessions.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ MESSAGES ============ -->
+<section id="messages">
+  <h2><svg><use href="#i-send"/></svg>Send messages</h2>
+  <p class="lede">Use <code>send</code> to send and continue. Use <code>sendAndWait</code> to send and wait for the reply.</p>
+
+  <div class="codewrap"><pre><code>// Short form: just the text.
+await session.send("Hello!");
+
+// Full form: an options object.
+const reply = await session.sendAndWait({
+    prompt: "Explain this file.",
+    attachments: [{ type: "file", path: "./src/app.js" }],
+}, 120_000); // wait max. 2 minutes</code></pre></div>
+
+  <h3>Message options — <code>MessageOptions</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>prompt</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>The text that you send.</td></tr>
+    <tr><td><code>attachments</code></td><td>array (see below)</td><td><span class="b o">Optional</span></td><td>Files, folders, selected text or images to send with the prompt.</td></tr>
+    <tr><td><code>mode</code></td><td><code>"enqueue" | "immediate"</code></td><td><span class="b o">Optional</span></td><td><code>"enqueue"</code> (default) waits until the current work is done. <code>"immediate"</code> sends the message into the current work to steer it.</td></tr>
+    <tr><td><code>source</code></td><td><code>"user" | "system" | "agent-&lt;id&gt;" | "automation-&lt;id&gt;"</code></td><td><span class="b o">Optional</span></td><td>Tells who wrote the message. Use <code>"system"</code> for text that your app makes.</td></tr>
+    <tr><td><code>responseSchema</code></td><td>JSON Schema or Zod schema</td><td><span class="b o">Optional</span></td><td>Asks the model for JSON in this shape. You cannot use it with <code>mode: "immediate"</code>.</td></tr>
+    <tr><td><code>displayPrompt</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>Text to show in the timeline in place of <code>prompt</code>.</td></tr>
+    <tr><td><code>agentMode</code></td><td><code>"interactive" | "plan" | "autopilot" | "shell"</code></td><td><span class="b o">Optional</span></td><td>The mode of the agent for this message. Default: the current mode.</td></tr>
+    <tr><td><code>maxToolTurns</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>Max. number of model turns for this request.</td></tr>
+    <tr><td><code>requestHeaders</code></td><td><code>Record&lt;string,string&gt;</code></td><td><span class="b o">Optional</span></td><td>Extra HTTP headers for the model requests in this turn.</td></tr>
+    <tr><td><code>clientTurnId</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>Your own ID for this turn. The runtime adds it to MCP tool calls and to the <code>user.message</code> event.</td></tr>
+  </table></div>
+
+  <h3>Attachment types</h3>
+  <div class="tw"><table>
+    <tr><th>type</th><th>Fields</th><th>What it sends</th></tr>
+    <tr><td><code>"file"</code></td><td><code>path</code> <span class="b r">Required</span>, <code>displayName</code> <span class="b o">Optional</span></td><td>A file. The runtime reads it from the disk. Images can be PNG, JPEG, WebP or GIF.</td></tr>
+    <tr><td><code>"directory"</code></td><td><code>path</code> <span class="b r">Required</span>, <code>displayName</code> <span class="b o">Optional</span></td><td>A folder.</td></tr>
+    <tr><td><code>"selection"</code></td><td><code>filePath</code> <span class="b r">Required</span>, <code>displayName</code> <span class="b r">Required</span>, <code>selection</code> <span class="b o">Optional</span> (<code>{ start: {line, character}, end: {line, character} }</code>), <code>text</code> <span class="b o">Optional</span></td><td>A part of a file.</td></tr>
+    <tr><td><code>"blob"</code></td><td><code>data</code> (base64) <span class="b r">Required</span>, <code>mimeType</code> <span class="b r">Required</span>, <code>displayName</code> <span class="b o">Optional</span></td><td>Data from memory, for example an image.</td></tr>
+  </table></div>
+  <div class="codewrap"><pre><code>await session.send({
+    prompt: "What is in this image?",
+    attachments: [{ type: "blob", data: base64Png, mimeType: "image/png" }],
+});</code></pre></div>
+
+  <h3>Get structured (JSON) answers</h3>
+  <p>Give a Zod schema as the second argument of <code>sendAndWait</code>. The SDK then checks the reply and returns a typed object.</p>
+  <div class="codewrap"><pre><code>import { z } from "zod";
+
+const Answer = z.object({ answer: z.number() });
+const result = await session.sendAndWait("What is 19 + 23?", Answer);
+console.log(result.answer); // 42</code></pre></div>
+  <ul class="plain">
+    <li>If the reply does not match the schema, the method throws an error.</li>
+    <li>For a field that can be empty, use <code>.nullable()</code>, not <code>.optional()</code>.</li>
+    <li>Do not also set <code>responseSchema</code> when you use this form.</li>
+  </ul>
+</section>
+
+<!-- ============ MODELS ============ -->
+<section id="models">
+  <h2><svg><use href="#i-cpu"/></svg>Models</h2>
+  <p class="lede">The model is the AI that writes the replies. You can select it and tune how it works.</p>
+
+  <div class="codewrap"><pre><code>const session = await client.createSession({
+    model: "auto",
+    github: { capi: { autoTier: "intelligence" } },
+    inference: { reasoningEffort: "high" },
+});
+
+// Change the model later. The history stays.
+await session.setModel("claude-sonnet-4.5");</code></pre></div>
+
+  <h3>Model tuning — <code>inference</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>inference.reasoningEffort</code></td><td><code>"low" | "medium" | "high" | "xhigh" | "max"</code></td><td><span class="b o">Optional</span></td><td>How much the model "thinks" before it replies. More effort is slower but can be better. Only some models support it. Check with <code>listModels()</code>.</td></tr>
+    <tr><td><code>inference.reasoningSummary</code></td><td><code>"none" | "concise" | "detailed"</code></td><td><span class="b o">Optional</span></td><td>How much of the reasoning summary the model shows.</td></tr>
+    <tr><td><code>inference.contextTier</code></td><td><code>"default" | "long_context"</code></td><td><span class="b o">Optional</span></td><td><code>"long_context"</code> uses a larger memory window, if the model has one.</td></tr>
+    <tr><td><code>inference.allowMultipleToolCalls</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Lets the model ask for many tool calls in one reply. Default: <code>true</code>.</td></tr>
+    <tr><td><code>inference.capabilities</code></td><td><code>ModelCapabilitiesOverride</code></td><td><span class="b o">Optional</span></td><td>Changes model features, for example vision or tool calls.</td></tr>
+    <tr><td><code>inference.enableCitations</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Turns on source citations for providers that support them.</td></tr>
+    <tr><td><code>inference.providers</code></td><td><code>NamedProviderConfig[]</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Your own model providers. See <a href="#providers">Your own provider</a>.</td></tr>
+    <tr><td><code>inference.models</code></td><td><code>ProviderModelConfig[]</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Models from your own providers.</td></tr>
+    <tr><td><code>inference.defaultProvider</code></td><td><code>string | null</code></td><td><span class="b o">Optional</span></td><td>The provider to use for model names that have no provider prefix. Needs <code>github.capi.enabled: false</code>.</td></tr>
+  </table></div>
+
+  <h3>Copilot API — <code>github.capi</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>github.capi.enabled</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Turns the Copilot models on or off. Set <code>false</code> to use only your own provider.</td></tr>
+    <tr><td><code>github.capi.autoTier</code></td><td><code>"efficiency" | "balance" | "intelligence" | "fast"</code></td><td><span class="b o">Optional</span></td><td>With <code>model: "auto"</code>: tells Copilot what to prefer when it selects a model.</td></tr>
+    <tr><td><code>github.capi.fusionTier</code></td><td><code>"standard" | "high" | "max"</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>With <code>model: "fusion"</code> or <code>"auto"</code>: the Copilot Fusion tier. Do not use with <code>autoTier</code>.</td></tr>
+    <tr><td><code>github.capi.enableWebSocketResponses</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Uses WebSockets when the model supports them. Default: <code>true</code>. Set <code>false</code> if a proxy blocks WebSockets.</td></tr>
+  </table></div>
+
+  <h3>Model rules — <code>policy</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>policy.allowedModels</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>The only model IDs that the session can use.</td></tr>
+    <tr><td><code>policy.enforceManagedModelDefaults</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Applies locked model settings from your organization.</td></tr>
+    <tr><td><code>policy.managedSettings</code></td><td><code>ManagedSettings</code></td><td><span class="b o">Optional</span></td><td>Permission rules from your app. See <a href="#permissions">Permissions</a>.</td></tr>
+    <tr><td><code>policy.excludedManagedSettings</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Managed settings that your app handles itself, for example <code>"sandbox"</code>.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ PROVIDERS ============ -->
+<section id="providers">
+  <h2><svg><use href="#i-key"/></svg>Your own provider (BYOK)</h2>
+  <p class="lede">BYOK means "Bring Your Own Key". Use it to connect to OpenAI, Azure, Anthropic, Google or a local model server such as Ollama.</p>
+
+  <div class="codewrap"><pre><code>// Example: a local Ollama server
+const session = await client.createSession({
+    model: "deepseek-coder-v2:16b",        // Required with your own provider
+    github: { capi: { enabled: false } },
+    inference: {
+        defaultProvider: "byok",
+        providers: [{
+            name: "byok",
+            type: "openai",
+            baseUrl: "http://localhost:11434/v1",
+        }],
+    },
+});</code></pre></div>
+
+  <div class="codewrap"><pre><code>// Example: Azure OpenAI
+inference: {
+    defaultProvider: "byok",
+    providers: [{
+        name: "byok",
+        type: "azure",                                  // Not "openai"
+        baseUrl: "https://my-resource.openai.azure.com", // Host only, no path
+        apiKey: process.env.AZURE_OPENAI_KEY,
+        azure: { apiVersion: "2024-10-21" },
+    }],
+}</code></pre></div>
+
+  <h3>Provider options — <code>inference.providers[]</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>A name for this provider. Do not use <code>/</code>.</td></tr>
+    <tr><td><code>baseUrl</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>The address of the API.</td></tr>
+    <tr><td><code>type</code></td><td><code>"openai" | "azure" | "anthropic" | "google"</code></td><td><span class="b o">Optional</span></td><td>The kind of API. Default: <code>"openai"</code>. Use <code>"azure"</code> for <code>*.openai.azure.com</code>. <code>"google"</code> is experimental.</td></tr>
+    <tr><td><code>apiKey</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The API key. Local servers often do not need one.</td></tr>
+    <tr><td><code>apiKeyCommand</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A command that prints a new API key before each request.</td></tr>
+    <tr><td><code>bearerToken</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A bearer token. It has priority over <code>apiKey</code>.</td></tr>
+    <tr><td><code>bearerTokenProvider</code></td><td><code>({ providerName, sessionId }) =&gt; Promise&lt;string&gt;</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>A function that gets a new token before each request. It has priority over all other keys.</td></tr>
+    <tr><td><code>wireApi</code></td><td><code>"completions" | "responses"</code></td><td><span class="b o">Optional</span></td><td>The API format for OpenAI and Azure. Default: <code>"completions"</code>.</td></tr>
+    <tr><td><code>transport</code></td><td><code>"http" | "websockets"</code></td><td><span class="b o">Optional</span></td><td>Default: <code>"http"</code>. WebSockets need the Responses API.</td></tr>
+    <tr><td><code>azure.apiVersion</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The Azure API version. Without it, the runtime uses the <code>v1</code> route.</td></tr>
+    <tr><td><code>headers</code></td><td>object</td><td><span class="b o">Optional</span></td><td>Extra HTTP headers for every request.</td></tr>
+    <tr><td><code>modelProvider</code></td><td><code>"openai" | "anthropic" | "azure_openai" | "ollama" | "lm_studio" | "foundry_local" | "llama_cpp"</code></td><td><span class="b o">Optional</span></td><td>The product name for telemetry only.</td></tr>
+    <tr><td><code>localModel</code></td><td>object</td><td><span class="b o">Optional</span></td><td>Runtime options for a local model.</td></tr>
+  </table></div>
+
+  <h3>Model entries — <code>inference.models[]</code></h3>
+  <p>Use these entries to add models from your providers to the model list. You select them as <code>"provider/id"</code>.</p>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>id</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>The model ID in this provider.</td></tr>
+    <tr><td><code>provider</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>The <code>name</code> of the provider that serves the model.</td></tr>
+    <tr><td><code>wireModel</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The model name that goes to the API. Default: <code>id</code>.</td></tr>
+    <tr><td><code>modelId</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A known base model, to find its features. Default: <code>id</code>.</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A display name.</td></tr>
+    <tr><td><code>maxPromptTokens</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>Max. input size.</td></tr>
+    <tr><td><code>maxContextWindowTokens</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>Max. total memory window.</td></tr>
+    <tr><td><code>maxOutputTokens</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>Max. reply size.</td></tr>
+    <tr><td><code>capabilities</code></td><td><code>ModelCapabilitiesOverride</code></td><td><span class="b o">Optional</span></td><td>Model features, for example vision or reasoning.</td></tr>
+    <tr><td><code>metadata</code>, <code>autoLocal</code></td><td>object</td><td><span class="b o">Optional</span></td><td>Extra data for Auto routing.</td></tr>
+  </table></div>
+  <div class="note"><strong>Show your models in listModels()</strong>Set <code>models.onListModels</code> on the client to return your own model list.</div>
+</section>
+
+<!-- ============ TOOLS ============ -->
+<section id="tools">
+  <h2><svg><use href="#i-wrench"/></svg>Tools</h2>
+  <p class="lede">A tool is a function in your program. The model can ask to run it. Your function runs, and the result goes back to the model.</p>
+
+  <div class="codewrap"><pre><code>import { defineTool } from "@microsoft/copilot-sdk";
+import { z } from "zod";
+
+const lookupIssue = defineTool("lookup_issue", {
+    description: "Get the details of an issue from our tracker",
+    parameters: z.object({ id: z.string().describe("Issue ID") }),
+    handler: async ({ id }, invocation) =&gt; {
+        const issue = await findIssue(id);
+        if (!issue) {
+            // Tell the model why the call failed.
+            return { textResultForLlm: `Issue ${id} was not found.`, resultType: "failure" };
+        }
+        return issue; // Any JSON value or a string
+    },
+});
+
+const session = await client.createSession({ tools: { definitions: [lookupIssue] } });</code></pre></div>
+
+  <h3>Tool definition — <code>defineTool(name, config)</code></h3>
+  <div class="tw"><table>
+    <tr><th>Field</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>The tool name that the model sees. It is the first argument of <code>defineTool</code>.</td></tr>
+    <tr><td><code>description</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>Tells the model what the tool does and when to use it. Write a clear description.</td></tr>
+    <tr><td><code>title</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A display name for people.</td></tr>
+    <tr><td><code>parameters</code></td><td>Zod schema or JSON Schema</td><td><span class="b o">Optional</span></td><td>The input that the tool accepts. With Zod, TypeScript knows the handler argument types.</td></tr>
+    <tr><td><code>handler</code></td><td><code>(args, invocation) =&gt; result</code></td><td><span class="b o">Optional</span></td><td>Your function. Without a handler, the tool is a declaration only. You must then answer calls with the low-level RPC.</td></tr>
+    <tr><td><code>skipPermission</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Runs the tool with no permission question. Use it only for safe, read-only tools.</td></tr>
+    <tr><td><code>overridesBuiltInTool</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Replaces a built-in tool that has the same name. Without it, a name clash causes an error.</td></tr>
+    <tr><td><code>onlyOverridesBuiltInTool</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Replaces the built-in tool only if the session uses it. If not, your tool is ignored.</td></tr>
+    <tr><td><code>defer</code></td><td><code>"auto" | "never"</code></td><td><span class="b o">Optional</span></td><td><code>"auto"</code> (default) lets the runtime load the tool later through tool search. <code>"never"</code> always loads it.</td></tr>
+    <tr><td><code>exposure</code></td><td><code>"automatic" | "explicit"</code></td><td><span class="b o">Optional</span></td><td><code>"explicit"</code> gives the tool only to custom agents that name it. Default: <code>"automatic"</code>.</td></tr>
+    <tr><td><code>isTerminal</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>A successful call ends the agent turn.</td></tr>
+    <tr><td><code>idempotent</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Tells the runtime that a repeat call with the same input is safe.</td></tr>
+    <tr><td><code>namespace</code></td><td><code>ToolNamespace</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Puts related tools in one group for the model.</td></tr>
+    <tr><td><code>metadata</code></td><td><code>Record&lt;string, unknown&gt;</code></td><td><span class="b o">Optional</span></td><td>Your own data for the host. The runtime does not read it.</td></tr>
+  </table></div>
+
+  <h3>The <code>invocation</code> argument of the handler</h3>
+  <div class="tw"><table>
+    <tr><th>Field</th><th>What it gives you</th></tr>
+    <tr><td><code>sessionId</code>, <code>toolCallId</code>, <code>toolName</code>, <code>arguments</code></td><td>Which session, which call, which tool and which input.</td></tr>
+    <tr><td><code>signal</code></td><td>An <code>AbortSignal</code>. It fires when the call is no longer needed. Stop your work when it fires.</td></tr>
+    <tr><td><code>reportProgress(message)</code></td><td><span class="b x">Exp.</span> Sends a progress message while the tool runs.</td></tr>
+    <tr><td><code>agentId</code>, <code>requestId</code></td><td><span class="b x">Exp.</span> The sub-agent that made the call, and the runtime request ID.</td></tr>
+    <tr><td><code>traceparent</code>, <code>tracestate</code></td><td>Trace context for OpenTelemetry.</td></tr>
+    <tr><td><code>availableTools</code></td><td>Only for a <code>tool_search_tool</code> override: the list of tools.</td></tr>
+  </table></div>
+
+  <h3>Tool results</h3>
+  <p>Return a string, any JSON value, or a <code>ToolResultObject</code>:</p>
+  <div class="tw"><table>
+    <tr><th>Field</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>textResultForLlm</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>The text that the model reads.</td></tr>
+    <tr><td><code>resultType</code></td><td><code>"success" | "failure" | "rejected" | "denied" | "timeout"</code></td><td><span class="b r">Required</span></td><td>The result of the call.</td></tr>
+    <tr><td><code>binaryResultsForLlm</code></td><td><code>{ data, mimeType, type, description? }[]</code></td><td><span class="b o">Optional</span></td><td>Images or other data for the model.</td></tr>
+    <tr><td><code>error</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>An error message.</td></tr>
+    <tr><td><code>sessionLog</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>Text for the session log.</td></tr>
+    <tr><td><code>toolTelemetry</code></td><td>object</td><td><span class="b o">Optional</span></td><td>Telemetry data.</td></tr>
+    <tr><td><code>skipLargeOutputProcessing</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Does not move a large result to a file.</td></tr>
+    <tr><td><code>toolReferences</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>For a tool-search tool: the names of the tools found.</td></tr>
+  </table></div>
+  <div class="warn"><strong>Errors are hidden from the model</strong>If your handler throws an error, the model sees only "Tool execution failed". This keeps secrets safe. To tell the model the reason, return <code>resultType: "failure"</code> with a <code>textResultForLlm</code>.</div>
+  <p>To convert an MCP tool result, use <code>convertMcpCallToolResult(result)</code>.</p>
+
+  <h3>Tool options for a session — <code>tools</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>tools.definitions</code></td><td><code>Tool[]</code></td><td><span class="b o">Optional</span></td><td>Your tools.</td></tr>
+    <tr><td><code>tools.availableTools</code></td><td><code>string[] | ToolSet</code></td><td><span class="b o">Optional</span> (<span class="b r">Required</span> in <code>"empty"</code> mode)</td><td>Only these tools are on. You can use patterns: <code>builtin:*</code>, <code>builtin:&lt;name&gt;</code>, <code>mcp:*</code>, <code>mcp:&lt;name&gt;</code>, <code>custom:*</code>, <code>custom:&lt;name&gt;</code>.</td></tr>
+    <tr><td><code>tools.excludedTools</code></td><td><code>string[] | ToolSet</code></td><td><span class="b o">Optional</span></td><td>These tools are off. This has priority over <code>availableTools</code>.</td></tr>
+    <tr><td><code>tools.search.enabled</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Turns tool search on or off. With tool search, the model finds tools when it needs them.</td></tr>
+    <tr><td><code>tools.search.deferThreshold</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>The number of tools at which the runtime starts to defer tools. Default: 30.</td></tr>
+    <tr><td><code>tools.largeOutput.enabled</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Writes large tool results to a file. Default: <code>true</code>.</td></tr>
+    <tr><td><code>tools.largeOutput.maxSizeBytes</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>The size limit before a result goes to a file. Default: 20480.</td></tr>
+    <tr><td><code>tools.largeOutput.outputDirectory</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The folder for these files. Default: the system temp folder.</td></tr>
+    <tr><td><code>tools.imageGeneration.enabled</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Lets the agent make images. Default: off.</td></tr>
+    <tr><td><code>tools.imageGeneration.watermark</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Adds a "Made with AI" label to images.</td></tr>
+    <tr><td><code>tools.imageGeneration.saveToDisk</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Saves images in the session folder. Default: <code>true</code>.</td></tr>
+    <tr><td><code>tools.manageScheduleEnabled</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Gives the agent the <code>manage_schedule</code> tool.</td></tr>
+  </table></div>
+
+  <h3>Build tool lists with <code>ToolSet</code></h3>
+  <div class="codewrap"><pre><code>import { ToolSet, BuiltInTools } from "@microsoft/copilot-sdk";
+
+const allowed = new ToolSet()
+    .addBuiltIn(["view", "grep"])
+    .addCustom("lookup_issue")
+    .addMcp("github-list_issues"); // "&lt;server-key&gt;-&lt;tool-name&gt;"
+
+const session = await client.createSession({ tools: { availableTools: allowed } });</code></pre></div>
+  <p><code>BuiltInTools.Isolated</code> is a list of built-in tools that do not touch the host system.</p>
+</section>
+
+<!-- ============ PERMISSIONS ============ -->
+<section id="permissions">
+  <h2><svg><use href="#i-shield"/></svg>Permissions</h2>
+  <p class="lede">Before Copilot runs a command, changes a file or opens a URL, it asks for permission. Your handler gives the answer.</p>
+
+  <div class="codewrap"><pre><code>const session = await client.createSession({
+    permissions: {
+        onRequest: (request, invocation) =&gt; {
+            if (request.managedApprovalRequired === true) {
+                return { kind: "no-result" };           // Let a person decide.
+            }
+            if (request.kind === "shell") {
+                return { kind: "reject", feedback: "Shell commands are not allowed." };
+            }
+            return { kind: "approve-once" };
+        },
+    },
+});</code></pre></div>
+
+  <h3>Permission options — <code>permissions</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>permissions.onRequest</code></td><td><code>(request, invocation) =&gt; result</code></td><td><span class="b o">Optional</span></td><td>Your handler. Without it, the requests wait. You must then answer them with the low-level RPC. Use <code>approveAll</code> to approve all (tests only).</td></tr>
+    <tr><td><code>permissions.mode</code></td><td><code>"manual" | "assisted" | "allow-all"</code></td><td><span class="b o">Optional</span></td><td><code>"manual"</code>: normal questions. <code>"assisted"</code>: an AI safety check helps decide. <code>"allow-all"</code>: no questions.</td></tr>
+    <tr><td><code>permissions.sandbox</code></td><td><code>SandboxConfig</code></td><td><span class="b o">Optional</span></td><td>Runs commands in a sandbox. Fields: <code>enabled</code> (required), <code>userPolicy</code>, <code>addCurrentWorkingDirectory</code>, <code>sandboxMcpServers</code>, <code>sandboxLspServers</code>, <code>sandboxExtensions</code>.</td></tr>
+    <tr><td><code>permissions.hostPolicyPreCheck</code></td><td><code>{ policyRevision, onRequest }</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>A fast check by your app before the assisted check. It must not ask the user.</td></tr>
+  </table></div>
+
+  <h3>Request kinds — <code>request.kind</code></h3>
+  <div class="tw"><table>
+    <tr><th>Kind</th><th>Meaning</th><th>Useful fields</th></tr>
+    <tr><td><code>"shell"</code></td><td>Run a shell command.</td><td><code>fullCommandText</code></td></tr>
+    <tr><td><code>"write"</code></td><td>Write or change a file.</td><td><code>fileName</code></td></tr>
+    <tr><td><code>"read"</code></td><td>Read a file.</td><td></td></tr>
+    <tr><td><code>"mcp"</code></td><td>Call an MCP tool.</td><td><code>toolName</code></td></tr>
+    <tr><td><code>"custom-tool"</code></td><td>Call one of your tools.</td><td><code>toolName</code></td></tr>
+    <tr><td><code>"url"</code></td><td>Open a URL.</td><td></td></tr>
+    <tr><td><code>"memory"</code></td><td>Save or read memory.</td><td></td></tr>
+    <tr><td><code>"hook"</code></td><td>Run a hook.</td><td></td></tr>
+    <tr><td><code>"extension-launch"</code></td><td>Start an extension.</td><td></td></tr>
+  </table></div>
+  <p>New kinds can come in later versions. Always add a default answer to your handler.</p>
+
+  <h3>Answers — what your handler returns</h3>
+  <div class="tw"><table>
+    <tr><th>kind</th><th>Meaning</th><th>Extra fields</th></tr>
+    <tr><td><code>"approve-once"</code></td><td>Allow this one request.</td><td>none</td></tr>
+    <tr><td><code>"approve-for-session"</code></td><td>Allow it, and remember for this session.</td><td><code>approval</code> <span class="b o">Optional</span>, <code>domain</code> <span class="b o">Optional</span></td></tr>
+    <tr><td><code>"approve-for-location"</code></td><td>Allow it, and remember for this project folder.</td><td><code>approval</code> <span class="b r">Required</span>, <code>locationKey</code> <span class="b r">Required</span></td></tr>
+    <tr><td><code>"approve-permanently"</code></td><td>Allow it for all sessions (URL domains).</td><td><code>domain</code> <span class="b r">Required</span></td></tr>
+    <tr><td><code>"reject"</code></td><td>Do not allow it.</td><td><code>feedback</code> <span class="b o">Optional</span> — tells the model why</td></tr>
+    <tr><td><code>"user-not-available"</code></td><td>Do not allow it, because no person can answer.</td><td>none</td></tr>
+    <tr><td><code>"no-result"</code></td><td>Do not answer. Another connected client can answer.</td><td>none</td></tr>
+  </table></div>
+
+  <h3>The <code>invocation</code> argument</h3>
+  <p>It contains <code>sessionId</code>, <code>requestId</code>, <code>managedSettingsEnabled</code>, <code>promptRequest</code> (text for a prompt to a person) and, as experimental fields, <code>assistedApprovalAssessment</code> and <code>programToolCallId</code>.</p>
+
+  <h3>Mark answers from a person</h3>
+  <p>When a person answers in your user interface, wrap the answer with <code>createAttributedResult</code>. The runtime then knows that a person made the decision.</p>
+  <div class="codewrap"><pre><code>import { createAttributedResult } from "@microsoft/copilot-sdk";
+
+const byPerson = { source: "human_response", responseCapability: "interactive",
+                   surface: "sdk", outcome: "prompted_user" };
+
+onRequest: async (request) =&gt; createAttributedResult({ kind: "approve-once" }, byPerson)</code></pre></div>
+
+  <h3>Rules from your app — <code>policy.managedSettings.permissions</code></h3>
+  <p>Rule strings look like <code>"Read(**)"</code> or <code>"Shell(git push *)"</code>.</p>
+  <div class="tw"><table>
+    <tr><th>Field</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>deny</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Operations that are always denied.</td></tr>
+    <tr><td><code>ask</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Operations that always need a question.</td></tr>
+    <tr><td><code>allow</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Operations that are allowed with no question.</td></tr>
+    <tr><td><code>limitTo</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>The only hosts that can be reached, for example <code>"Domain(*.example.com)"</code>.</td></tr>
+    <tr><td><code>disableBypassPermissionsMode</code></td><td><code>"disable" | "allow-auto-only"</code></td><td><span class="b o">Optional</span></td><td>Limits the "allow all" mode. Use the <code>DisableBypassPermissionsModes</code> constant.</td></tr>
+    <tr><td><code>disableAssistedPermissionsMode</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Blocks the "assisted" mode.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ INTERACTION ============ -->
+<section id="interaction">
+  <h2><svg><use href="#i-user"/></svg>Ask the user</h2>
+  <p class="lede">Sometimes the agent needs an answer from a person. These handlers let your app show the question and send back the answer.</p>
+
+  <div class="codewrap"><pre><code>const session = await client.createSession({
+    interaction: {
+        onUserInputRequest: async (request) =&gt; {
+            console.log("Agent asks:", request.question);
+            return { answer: "Use the staging server", wasFreeform: true };
+        },
+    },
+});</code></pre></div>
+
+  <h3>Interaction options — <code>interaction</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>interaction.onUserInputRequest</code></td><td><code>(request, { sessionId }) =&gt; { answer, wasFreeform }</code></td><td><span class="b o">Optional</span></td><td>Answers simple questions from the agent. Turns on the <code>ask_user</code> tool. The request has <code>question</code>, <code>choices?</code>, <code>allowFreeform?</code> and <code>requestId?</code>.</td></tr>
+    <tr><td><code>interaction.onElicitationRequest</code></td><td><code>(context) =&gt; { action, content? }</code></td><td><span class="b o">Optional</span></td><td>Shows a form to the user. <code>action</code> is <code>"accept"</code>, <code>"decline"</code> or <code>"cancel"</code>. Turns on <code>capabilities.ui.elicitation</code>.</td></tr>
+    <tr><td><code>interaction.askUserVariant</code></td><td><code>"legacy" | "elicitation"</code></td><td><span class="b o">Optional</span></td><td>The shape of the <code>ask_user</code> tool. Default: <code>"legacy"</code>. Use <code>"elicitation"</code> together with <code>onElicitationRequest</code>.</td></tr>
+    <tr><td><code>interaction.onShellAuthenticationRequest</code></td><td><code>(request, { sessionId, signal }) =&gt; response</code></td><td><span class="b o">Optional</span></td><td>Answers password prompts from <code>sudo -A</code>, <code>ssh</code> or <code>git</code>. The model never sees the answer. Return <code>{ action: "accept", value }</code> or <code>{ action: "cancel" }</code>.</td></tr>
+    <tr><td><code>interaction.onExitPlanModeRequest</code></td><td><code>(request) =&gt; { approved, selectedAction?, feedback? }</code></td><td><span class="b o">Optional</span></td><td>Approves or rejects a plan. The request has <code>summary</code>, <code>planContent?</code>, <code>actions</code> and <code>recommendedAction</code>.</td></tr>
+    <tr><td><code>interaction.onAutoModeSwitchRequest</code></td><td><code>(request) =&gt; "yes" | "yes_always" | "no"</code></td><td><span class="b o">Optional</span></td><td>Asks if the session can switch to the <code>auto</code> model after a rate limit.</td></tr>
+    <tr><td><code>interaction.autoModeRecovery</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Lets the runtime retry the current request with Auto. Needs <code>onAutoModeSwitchRequest</code>. Default: <code>false</code>.</td></tr>
+    <tr><td><code>interaction.commands</code></td><td><code>{ name, description?, handler }[]</code></td><td><span class="b o">Optional</span></td><td>Adds slash commands, for example <code>/deploy</code>. The handler gets <code>{ sessionId, command, commandName, args }</code>.</td></tr>
+  </table></div>
+
+  <h3>Show dialogs from your code — <code>session.ui</code></h3>
+  <p>Check <code>session.capabilities.ui?.elicitation</code> first. The methods throw an error if no host can show dialogs.</p>
+  <div class="tw"><table>
+    <tr><th>Method</th><th>Arguments</th><th>Returns</th></tr>
+    <tr><td><code>confirm(message)</code></td><td><code>message</code> <span class="b r">Required</span></td><td><code>true</code> or <code>false</code></td></tr>
+    <tr><td><code>select(message, options)</code></td><td><code>message</code> <span class="b r">Required</span>, <code>options: string[]</code> <span class="b r">Required</span></td><td>The selected text, or <code>null</code></td></tr>
+    <tr><td><code>input(message, options?)</code></td><td><code>message</code> <span class="b r">Required</span>; <code>{ title?, description?, minLength?, maxLength?, format?, default? }</code> <span class="b o">Optional</span></td><td>The text, or <code>null</code></td></tr>
+    <tr><td><code>elicitation(params)</code></td><td><code>{ message, requestedSchema }</code> <span class="b r">Required</span></td><td><code>{ action, content? }</code></td></tr>
+  </table></div>
+  <div class="codewrap"><pre><code>if (session.capabilities.ui?.elicitation) {
+    const ok  = await session.ui.confirm("Deploy to production?");
+    const env = await session.ui.select("Pick an environment", ["prod", "staging"]);
+    const name = await session.ui.input("Project name:", { minLength: 1, maxLength: 50 });
+}</code></pre></div>
+  <p>Form fields in <code>requestedSchema.properties</code> can be: text (<code>minLength</code>, <code>maxLength</code>, <code>format</code>: <code>email</code>, <code>uri</code>, <code>date</code>, <code>date-time</code>), a list of choices (<code>enum</code> or <code>oneOf</code>), multiple choices (<code>type: "array"</code>), <code>boolean</code>, or <code>number</code>/<code>integer</code> (<code>minimum</code>, <code>maximum</code>). Each field can have <code>title</code>, <code>description</code> and <code>default</code>.</p>
+</section>
+
+<!-- ============ EVENTS ============ -->
+<section id="events">
+  <h2><svg><use href="#i-bell"/></svg>Events &amp; streaming</h2>
+  <p class="lede">The session tells you what happens through events. Listen for the events that you need.</p>
+
+  <div class="codewrap"><pre><code>// One event type
+const stop = session.on("assistant.message", (event) =&gt; {
+    console.log(event.data.content);
+});
+
+// All event types
+session.on((event) =&gt; console.log(event.type));
+
+stop(); // Stop the first listener.</code></pre></div>
+
+  <h3>Event options — <code>events</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>events.streaming</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Sends the reply in small parts (<code>assistant.message_delta</code>, <code>assistant.reasoning_delta</code>). Default: <code>false</code>.</td></tr>
+    <tr><td><code>events.includeSubAgentStreamingEvents</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Also sends streaming parts from sub-agents. Default: <code>true</code>.</td></tr>
+    <tr><td><code>events.onEvent</code></td><td><code>(event) =&gt; void</code></td><td><span class="b o">Optional</span></td><td>A listener that starts before the session is made. It does not miss the first events.</td></tr>
+  </table></div>
+
+  <h3>Useful event types</h3>
+  <div class="tw"><table>
+    <tr><th>Event</th><th>When it comes</th><th>Useful data</th></tr>
+    <tr><td><code>user.message</code></td><td>A message was sent.</td><td><code>content</code>, <code>attachments</code>, <code>source</code></td></tr>
+    <tr><td><code>assistant.turn_start</code></td><td>The agent starts a new turn.</td><td><code>turnId</code></td></tr>
+    <tr><td><code>assistant.message_delta</code></td><td>A part of the reply (streaming only).</td><td><code>deltaContent</code></td></tr>
+    <tr><td><code>assistant.message</code></td><td>The full reply is ready.</td><td><code>content</code>, <code>messageId</code>, <code>toolRequests</code></td></tr>
+    <tr><td><code>assistant.reasoning_delta</code></td><td>A part of the reasoning (streaming only).</td><td><code>deltaContent</code></td></tr>
+    <tr><td><code>assistant.reasoning</code></td><td>The full reasoning is ready.</td><td><code>content</code></td></tr>
+    <tr><td><code>tool.execution_start</code></td><td>A tool call starts.</td><td><code>toolCallId</code>, <code>toolName</code>, <code>arguments</code></td></tr>
+    <tr><td><code>tool.execution_progress</code></td><td>A tool reports progress.</td><td><code>toolCallId</code>, <code>message</code></td></tr>
+    <tr><td><code>tool.execution_complete</code></td><td>A tool call is done.</td><td><code>toolCallId</code>, <code>success</code>, <code>result</code>, <code>error</code></td></tr>
+    <tr><td><code>permission.requested</code></td><td>The agent needs permission.</td><td><code>requestId</code>, <code>permissionRequest.kind</code></td></tr>
+    <tr><td><code>session.idle</code></td><td>The session finished its work.</td><td><code>aborted</code></td></tr>
+    <tr><td><code>session.error</code></td><td>An error occurred.</td><td><code>errorType</code>, <code>message</code>, <code>stack</code></td></tr>
+    <tr><td><code>session.warning</code></td><td>A warning, for example a blocked prompt.</td><td><code>warningType</code></td></tr>
+    <tr><td><code>session.compaction_start</code> / <code>_complete</code></td><td>The history is made shorter.</td><td>token counts</td></tr>
+    <tr><td><code>session.model_change</code></td><td>The model changed.</td><td></td></tr>
+    <tr><td><code>session.shutdown</code></td><td>The session ends.</td><td><code>shutdownType</code>, <code>codeChanges</code></td></tr>
+    <tr><td><code>capabilities.changed</code></td><td>Host features changed. The SDK updates <code>session.capabilities</code>.</td><td></td></tr>
+  </table></div>
+  <p>There are many more event types. In TypeScript, the <code>SessionEvent</code> type lists all of them.</p>
+
+  <h3>Wait for the end of the work</h3>
+  <div class="codewrap"><pre><code>const done = new Promise((resolve) =&gt; session.on("session.idle", resolve));
+await session.send({ prompt: "Fix the failing test." });
+await done;</code></pre></div>
+</section>
+
+<!-- ============ HOOKS ============ -->
+<section id="hooks">
+  <h2><svg><use href="#i-hook"/></svg>Hooks</h2>
+  <p class="lede">A hook is a function that runs at a fixed point in the session. Use hooks to check, change or block what the agent does.</p>
+
+  <div class="codewrap"><pre><code>const session = await client.createSession({
+    hooks: {
+        handlers: {
+            onPreToolUse: async (input) =&gt; {
+                if (input.toolName === "bash" &amp;&amp; String(input.toolArgs).includes("rm -rf")) {
+                    return { permissionDecision: "deny", permissionDecisionReason: "Not allowed" };
+                }
+            },
+            onPostToolUse: async (input) =&gt; ({ additionalContext: "Check the result." }),
+        },
+    },
+});</code></pre></div>
+
+  <h3>Hook options — <code>hooks</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>hooks.handlers</code></td><td><code>SessionHooks</code></td><td><span class="b o">Optional</span></td><td>Your hook functions (see the next table).</td></tr>
+    <tr><td><code>hooks.directories</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Folders with hook files.</td></tr>
+    <tr><td><code>hooks.enableRepositoryHooks</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Turns on hook files from <code>.github/hooks/</code> in the project.</td></tr>
+    <tr><td><code>hooks.enableHostHooks</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Turns user and plugin hooks on or off. Default: <code>true</code>.</td></tr>
+  </table></div>
+
+  <h3>Hook functions — <code>hooks.handlers</code></h3>
+  <p>All hooks are optional. Each hook gets <code>(input, { sessionId })</code>. Each input also has <code>sessionId</code>, <code>timestamp</code> and <code>workingDirectory</code>. Return nothing to change nothing.</p>
+  <div class="tw"><table>
+    <tr><th>Hook</th><th>When it runs</th><th>Input</th><th>What you can return</th></tr>
+    <tr><td><code>onPreToolUse</code></td><td>Before a tool runs.</td><td><code>toolName</code>, <code>toolArgs</code>, <code>toolCallId?</code></td><td><code>permissionDecision</code> (<code>"allow" | "deny" | "ask"</code>), <code>permissionDecisionReason</code>, <code>modifiedArgs</code>, <code>additionalContext</code>, <code>suppressOutput</code></td></tr>
+    <tr><td><code>onPreMcpToolCall</code></td><td>Before an MCP tool call.</td><td><code>serverName</code>, <code>toolName</code>, <code>arguments</code>, <code>_meta?</code></td><td><code>metaToUse</code> (object or <code>null</code>)</td></tr>
+    <tr><td><code>onPostToolUse</code></td><td>After a tool succeeds.</td><td><code>toolName</code>, <code>toolArgs</code>, <code>toolResult</code></td><td><code>modifiedResult</code>, <code>additionalContext</code>, <code>suppressOutput</code></td></tr>
+    <tr><td><code>onPostToolUseFailure</code></td><td>After a tool fails.</td><td><code>toolName</code>, <code>toolArgs</code>, <code>error</code></td><td><code>additionalContext</code></td></tr>
+    <tr><td><code>onUserPromptSubmitted</code></td><td>When a prompt is sent.</td><td><code>prompt</code></td><td><code>modifiedPrompt</code>, <code>additionalContext</code>, <code>suppressOutput</code>, <code>decision: "block"</code> + <code>reason</code></td></tr>
+    <tr><td><code>onUserPromptTransformed</code></td><td>After the runtime adds context to the prompt.</td><td><code>prompt</code>, <code>transformedPrompt</code></td><td><code>modifiedTransformedPrompt</code></td></tr>
+    <tr><td><code>onSessionStart</code></td><td>When the session starts or resumes.</td><td><code>source</code> (<code>"startup" | "resume" | "new"</code>), <code>initialPrompt?</code></td><td><code>additionalContext</code>, <code>modifiedConfig</code></td></tr>
+    <tr><td><code>onSessionEnd</code></td><td>When the session ends.</td><td><code>reason</code> (<code>"complete" | "error" | "abort" | "timeout" | "user_exit"</code>), <code>finalMessage?</code>, <code>error?</code></td><td><code>suppressOutput</code>, <code>cleanupActions</code>, <code>sessionSummary</code></td></tr>
+    <tr><td><code>onErrorOccurred</code></td><td>When an error occurs.</td><td><code>error</code>, <code>errorContext</code> (<code>"model_call" | "tool_execution" | "system" | "user_input"</code>), <code>recoverable</code></td><td><code>errorHandling</code> (<code>"retry" | "skip" | "abort"</code>), <code>retryCount</code>, <code>userNotification</code>, <code>suppressOutput</code></td></tr>
+    <tr><td><code>onAgentStop</code></td><td>When the main agent stops normally.</td><td><code>stopReason?</code>, <code>transcriptPath?</code>, <code>stopHookActive?</code></td><td><code>decision: "block"</code> + <code>reason</code> (the agent continues with <code>reason</code> as a new message)</td></tr>
+    <tr><td><code>onSubagentStart</code></td><td>Before a sub-agent starts.</td><td><code>agentName</code>, <code>agentDisplayName?</code>, <code>agentDescription?</code>, <code>transcriptPath</code></td><td><code>additionalContext</code></td></tr>
+    <tr><td><code>onSubagentStop</code></td><td>When a sub-agent finishes a turn.</td><td>as above, plus <code>agentType</code>, <code>response</code>, <code>stopReason</code></td><td><code>decision: "block"</code> + <code>reason</code>, or <code>modifiedResponse</code></td></tr>
+  </table></div>
+  <div class="note"><strong>Avoid endless loops</strong>In <code>onAgentStop</code>, check <code>stopHookActive</code>. If it is <code>true</code>, your hook blocked the stop before. Do not block again without a good reason.</div>
+</section>
+
+<!-- ============ SYSTEM MESSAGE ============ -->
+<section id="system-message">
+  <h2><svg><use href="#i-file"/></svg>System message</h2>
+  <p class="lede">The system message gives the model its basic instructions. You can add to it, change parts of it, or replace it.</p>
+
+  <h3>Three modes</h3>
+  <div class="tw"><table>
+    <tr><th>Mode</th><th>Fields</th><th>What it does</th></tr>
+    <tr><td><code>"append"</code> (default)</td><td><code>content</code> <span class="b o">Optional</span></td><td>Keeps the standard instructions. Adds your text at the end.</td></tr>
+    <tr><td><code>"customize"</code></td><td><code>sections</code> <span class="b o">Optional</span>, <code>content</code> <span class="b o">Optional</span></td><td>Changes only the sections that you name. Keeps the rest.</td></tr>
+    <tr><td><code>"replace"</code></td><td><code>content</code> <span class="b r">Required</span></td><td>Uses only your text. <b>This removes all safety instructions.</b></td></tr>
+  </table></div>
+
+  <div class="codewrap"><pre><code>// Add rules
+systemMessage: { content: "Always check for security problems." }
+
+// Change some sections
+systemMessage: {
+    mode: "customize",
+    sections: {
+        tone: { action: "replace", content: "Use a warm and friendly tone." },
+        code_change_rules: { action: "remove" },
+        guidelines: { action: "append", content: "\n* Always give sources." },
+    },
+    content: "Focus on financial reports.",
+}
+
+// Replace all
+systemMessage: { mode: "replace", content: "You are a helpful assistant." }</code></pre></div>
+
+  <h3>Section names</h3>
+  <p><code>preamble</code>, <code>identity</code>, <code>tone</code>, <code>tool_efficiency</code>, <code>environment_context</code>, <code>code_change_rules</code>, <code>guidelines</code>, <code>safety</code>, <code>tool_instructions</code>, <code>custom_instructions</code>, <code>runtime_instructions</code>, <code>last_instructions</code>.</p>
+  <p><code>identity</code> and <code>tool_instructions</code> are groups of smaller sections. The <code>SYSTEM_MESSAGE_SECTIONS</code> constant describes each section.</p>
+
+  <h3>Section actions</h3>
+  <div class="tw"><table>
+    <tr><th>action</th><th>What it does</th></tr>
+    <tr><td><code>"replace"</code></td><td>Replaces the section with <code>content</code>. No content gives an empty section.</td></tr>
+    <tr><td><code>"remove"</code></td><td>Removes the section.</td></tr>
+    <tr><td><code>"append"</code></td><td>Adds <code>content</code> after the section.</td></tr>
+    <tr><td><code>"prepend"</code></td><td>Adds <code>content</code> before the section.</td></tr>
+    <tr><td><code>"preserve"</code></td><td>Keeps one section when you remove its group.</td></tr>
+    <tr><td>a function</td><td><code>(currentText) =&gt; newText</code>. Gets the current section text and returns the new text.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ AGENTS & SKILLS ============ -->
+<section id="agents-skills">
+  <h2><svg><use href="#i-users"/></svg>Agents &amp; skills</h2>
+  <p class="lede">A custom agent is a helper with its own instructions and tools. A skill is a set of instructions that the agent loads when it needs them.</p>
+
+  <div class="codewrap"><pre><code>const session = await client.createSession({
+    agents: {
+        definitions: [{
+            name: "reviewer",
+            description: "Reviews code for bugs",
+            prompt: "You are a careful code reviewer. Report bugs only.",
+            tools: ["view", "grep"],
+            model: "claude-haiku-4.5",
+        }],
+    },
+});</code></pre></div>
+
+  <h3>Agent options — <code>agents</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>agents.definitions</code></td><td><code>CustomAgentConfig[]</code></td><td><span class="b o">Optional</span></td><td>Your custom agents.</td></tr>
+    <tr><td><code>agents.selected</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The name of the custom agent to use at the start.</td></tr>
+    <tr><td><code>agents.default.excludedTools</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Hides tools from the main agent. Sub-agents can still use them.</td></tr>
+    <tr><td><code>agents.excludedBuiltinAgents</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Built-in agents to hide.</td></tr>
+    <tr><td><code>agents.includedBuiltinAgents</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>The only built-in sub-agents to allow. <code>[]</code> turns all of them off.</td></tr>
+    <tr><td><code>agents.localDiscoveryOnly</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Runs custom agents only on this computer. Default: <code>false</code> (<code>true</code> in <code>"empty"</code> mode).</td></tr>
+    <tr><td><code>agents.directories</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Folders with agent files.</td></tr>
+  </table></div>
+
+  <h4>Custom agent fields — <code>CustomAgentConfig</code></h4>
+  <div class="tw"><table>
+    <tr><th>Field</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>A unique name.</td></tr>
+    <tr><td><code>prompt</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>The instructions for the agent.</td></tr>
+    <tr><td><code>displayName</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A name for people.</td></tr>
+    <tr><td><code>description</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>What the agent does. The main agent uses this to decide when to call it.</td></tr>
+    <tr><td><code>tools</code></td><td><code>string[] | null</code></td><td><span class="b o">Optional</span></td><td>The tools that the agent can use. <code>null</code> or no value: all tools.</td></tr>
+    <tr><td><code>mcpServers</code></td><td><code>Record&lt;string, MCPServerConfig&gt;</code></td><td><span class="b o">Optional</span></td><td>MCP servers only for this agent.</td></tr>
+    <tr><td><code>infer</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Lets the model select this agent by itself. Default: <code>true</code>.</td></tr>
+    <tr><td><code>skills</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Skills to load into the agent at the start.</td></tr>
+    <tr><td><code>model</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The model for this agent.</td></tr>
+    <tr><td><code>modelPolicy</code></td><td><code>"preferred" | "required"</code></td><td><span class="b o">Optional</span></td><td><code>"required"</code> fails if the model is not available. Default: <code>"preferred"</code>.</td></tr>
+    <tr><td><code>reasoningEffort</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The reasoning effort for this agent.</td></tr>
+    <tr><td><code>maxToolTurns</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>Max. model turns for each request.</td></tr>
+    <tr><td><code>hooks</code></td><td>object</td><td><span class="b o">Optional</span></td><td>Hook actions only for this agent.</td></tr>
+  </table></div>
+
+  <h3>Skill options — <code>skills</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>skills.enabled</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Turns skills on or off. In <code>"empty"</code> mode, set <code>true</code> to use skills.</td></tr>
+    <tr><td><code>skills.directories</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Folders with <code>SKILL.md</code> files.</td></tr>
+    <tr><td><code>skills.includedBuiltinSkills</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Built-in skills to include.</td></tr>
+    <tr><td><code>skills.disabledSkills</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Skills to turn off.</td></tr>
+    <tr><td><code>skills.provider</code></td><td><code>SkillProvider</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Gets skills from your own storage, for example a database.</td></tr>
+  </table></div>
+
+  <h4>Skill provider</h4>
+  <div class="codewrap"><pre><code>skills: {
+    provider: {
+        listSkills: async () =&gt; [
+            { name: "release-notes", description: "Writes release notes in our format." },
+        ],
+        readSkill: async (name, { signal }) =&gt; loadMarkdownFromDb(name), // or null
+    },
+}</code></pre></div>
+  <ul class="plain">
+    <li>Each call must finish in 30 seconds.</li>
+    <li>A descriptor can have <code>directory</code>: a folder with extra files for the skill.</li>
+    <li>The provider is not saved. Give it again when you resume.</li>
+  </ul>
+</section>
+
+<!-- ============ MCP ============ -->
+<section id="mcp">
+  <h2><svg><use href="#i-server"/></svg>MCP servers</h2>
+  <p class="lede">MCP (Model Context Protocol) servers give the agent more tools. A server can run on your computer or on the internet.</p>
+
+  <div class="codewrap"><pre><code>const session = await client.createSession({
+    mcp: {
+        servers: {
+            files: { command: "npx", args: ["-y", "@modelcontextprotocol/server-filesystem", "."] },
+            docs:  { type: "http", url: "https://example.com/mcp", headers: { Authorization: "Bearer ..." } },
+        },
+    },
+});</code></pre></div>
+  <p>The tool names become <code>&lt;server-key&gt;-&lt;tool-name&gt;</code>, for example <code>files-read_file</code>.</p>
+
+  <h3>MCP options — <code>mcp</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>mcp.servers</code></td><td><code>Record&lt;string, MCPServerConfig&gt;</code></td><td><span class="b o">Optional</span></td><td>Your MCP servers. The key is the server name.</td></tr>
+    <tr><td><code>mcp.disabledServers</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Server names to turn off.</td></tr>
+    <tr><td><code>mcp.onAuthRequest</code></td><td><code>(request, { sessionId }) =&gt; result</code></td><td><span class="b o">Optional</span></td><td>Gives OAuth tokens to servers that need sign-in. Return <code>{ kind: "token", accessToken, tokenType?, expiresIn? }</code>, <code>{ kind: "cancelled" }</code> or <code>{ kind: "runtimeRefresh" }</code>.</td></tr>
+    <tr><td><code>mcp.oauthTokenStorage</code></td><td><code>"persistent" | "in-memory"</code></td><td><span class="b o">Optional</span></td><td>Where to keep OAuth tokens. Default: <code>"in-memory"</code>.</td></tr>
+    <tr><td><code>mcp.authClientIdMetadataUrl</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A URL that identifies your app for MCP sign-in.</td></tr>
+    <tr><td><code>mcp.enableApps</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Turns on MCP Apps (user interface from servers). Use only if your app can show it. Default: <code>false</code>.</td></tr>
+  </table></div>
+
+  <h3>Server settings</h3>
+  <div class="tw"><table>
+    <tr><th>Field</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td colspan="4"><b>All servers</b></td></tr>
+    <tr><td><code>tools</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Tools to use from this server. No value or <code>["*"]</code>: all. <code>[]</code>: none.</td></tr>
+    <tr><td><code>timeout</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>Max. time for a tool call, in milliseconds.</td></tr>
+    <tr><td><code>deferTools</code></td><td><code>"auto" | "never"</code></td><td><span class="b o">Optional</span></td><td>Can the tools load later through tool search?</td></tr>
+    <tr><td colspan="4"><b>Local server</b> (<code>type: "stdio"</code> or <code>"local"</code>, the default)</td></tr>
+    <tr><td><code>command</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>The program to start.</td></tr>
+    <tr><td><code>args</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>The arguments for the program.</td></tr>
+    <tr><td><code>env</code></td><td><code>Record&lt;string,string&gt;</code></td><td><span class="b o">Optional</span></td><td>Environment variables for the program.</td></tr>
+    <tr><td><code>workingDirectory</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The start folder for the program.</td></tr>
+    <tr><td colspan="4"><b>Remote server</b> (<code>type: "http"</code> or <code>"sse"</code>)</td></tr>
+    <tr><td><code>type</code></td><td><code>"http" | "sse"</code></td><td><span class="b r">Required</span></td><td>The connection type.</td></tr>
+    <tr><td><code>url</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>The server address.</td></tr>
+    <tr><td><code>headers</code></td><td><code>Record&lt;string,string&gt;</code></td><td><span class="b o">Optional</span></td><td>HTTP headers to send.</td></tr>
+  </table></div>
+
+  <h3>The built-in GitHub MCP server — <code>github.mcp</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>github.mcp.enableAllTools</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Turns on all GitHub tools.</td></tr>
+    <tr><td><code>github.mcp.additionalToolsets</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Adds more groups of GitHub tools.</td></tr>
+    <tr><td><code>github.mcp.additionalTools</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Adds more single GitHub tools.</td></tr>
+    <tr><td><code>github.mcp.enableInsidersMode</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Turns on preview GitHub tools.</td></tr>
+    <tr><td><code>github.mcp.disableFormDeferral</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>For MCP Apps with forms only.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ STATE ============ -->
+<section id="state">
+  <h2><svg><use href="#i-db"/></svg>State &amp; memory</h2>
+  <p class="lede">These options control how the session saves its history and what it remembers.</p>
+
+  <div class="codewrap"><pre><code>const session = await client.createSession({
+    state: {
+        infiniteSessions: { enabled: true, backgroundCompactionThreshold: 0.8 },
+        memory: { enabled: true },
+    },
+});</code></pre></div>
+
+  <h3>State options — <code>state</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>state.infiniteSessions.enabled</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Makes old history shorter automatically when it gets too long. Saves files to the session folder. Default: <code>true</code>.</td></tr>
+    <tr><td><code>state.infiniteSessions.backgroundCompactionThreshold</code></td><td><code>number</code> (0–1)</td><td><span class="b o">Optional</span></td><td>Starts to make the history shorter at this level of use. Default: <code>0.80</code> (80%).</td></tr>
+    <tr><td><code>state.infiniteSessions.bufferExhaustionThreshold</code></td><td><code>number</code> (0–1)</td><td><span class="b o">Optional</span></td><td>Stops and waits for the compaction at this level. Default: <code>0.95</code>.</td></tr>
+    <tr><td><code>state.memory.enabled</code></td><td><code>boolean</code></td><td><span class="b r">Required</span> if you set <code>memory</code></td><td>Lets the agent save facts and remember them later.</td></tr>
+    <tr><td><code>state.memory.mode</code></td><td><code>"system-prompt" | "user-prompt"</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Where to put memories. Default: <code>"system-prompt"</code>.</td></tr>
+    <tr><td><code>state.memory.storeMemory</code></td><td><code>(memory, { signal }) =&gt; Promise&lt;void&gt;</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Saves memories in your app. The memory has <code>subject</code>, <code>fact</code>, <code>citations</code>, <code>reason</code>, <code>sessionId</code>.</td></tr>
+    <tr><td><code>state.enableCrossSessionStore</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Lets the agent search other sessions. Default: on in <code>"coding-agent"</code> mode, off in <code>"empty"</code> mode.</td></tr>
+    <tr><td><code>state.skipEmbeddingRetrieval</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Turns off search by meaning. Use it on servers with many users to keep data separate.</td></tr>
+    <tr><td><code>state.embeddingCacheStorage</code></td><td><code>"persistent" | "in-memory"</code></td><td><span class="b o">Optional</span></td><td>Where to keep the search cache.</td></tr>
+    <tr><td><code>state.createSessionFsProvider</code></td><td><code>(session) =&gt; SessionFsProvider</code></td><td><span class="b o">Optional</span></td><td>Gives the storage for this session. Needs the client option <code>sessionFs</code>.</td></tr>
+  </table></div>
+
+  <h3>Custom storage — client option <code>sessionFs</code></h3>
+  <div class="tw"><table>
+    <tr><th>Field</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>initialCwd</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>The first working folder.</td></tr>
+    <tr><td><code>sessionStatePath</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>Where session files go in your storage.</td></tr>
+    <tr><td><code>conventions</code></td><td><code>"windows" | "posix"</code></td><td><span class="b r">Required</span></td><td>The path style.</td></tr>
+    <tr><td><code>capabilities.sqlite</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Your storage supports SQLite. Default: <code>false</code>.</td></tr>
+    <tr><td><code>capabilities.binary</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Your storage can read and write bytes (needed for images). Default: <code>false</code>.</td></tr>
+    <tr><td><code>capabilities.readFileRange</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Your storage can read a part of a file.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ FILES & GIT ============ -->
+<section id="files-git">
+  <h2><svg><use href="#i-folder"/></svg>Files, Git &amp; instructions</h2>
+  <p class="lede">These options control which folders the agent can use, how it works with Git, and which instruction files it reads.</p>
+
+  <h3>Folders — <code>filesystem</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>filesystem.additionalDirectories</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>More folders that the agent can use.</td></tr>
+    <tr><td><code>filesystem.trackFileChanges</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Records file changes, so you can undo them or see a diff.</td></tr>
+    <tr><td><code>filesystem.trustWorkingDirectory</code></td><td><code>"session" | "user"</code></td><td><span class="b o">Optional</span></td><td>Trusts the working folder. <code>"session"</code>: only now. <code>"user"</code>: also later. Only on create.</td></tr>
+  </table></div>
+
+  <h3>Git — <code>git</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>git.coauthorEnabled</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Adds a <code>Co-authored-by</code> line to commits. Default: <code>true</code> (<code>false</code> in <code>"empty"</code> mode).</td></tr>
+    <tr><td><code>git.enableHostGitOperations</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Lets the runtime read Git data (branch, status, history).</td></tr>
+  </table></div>
+
+  <h3>Instructions — <code>instructions</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>instructions.skipCustomInstructions</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Does not read <code>AGENTS.md</code>, <code>CLAUDE.md</code> or <code>.github/copilot-instructions.md</code>. Default: <code>false</code> (<code>true</code> in <code>"empty"</code> mode).</td></tr>
+    <tr><td><code>instructions.organizationText</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>Instructions from your organization.</td></tr>
+    <tr><td><code>instructions.directories</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>More folders with instruction files.</td></tr>
+    <tr><td><code>instructions.onDemandDiscovery</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Finds instruction files when the agent views files.</td></tr>
+    <tr><td><code>instructions.refreshCustomInstructions</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Reads instruction files again. Use it after you change them. Only on create. Default: <code>false</code>.</td></tr>
+  </table></div>
+
+  <h3>Plugins — <code>plugins</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>plugins.directories</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Plugin folders in the Open Plugins format. Use absolute paths.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ EXECUTION & OTHER ============ -->
+<section id="execution">
+  <h2><svg><use href="#i-gauge"/></svg>Limits &amp; other options</h2>
+  <p class="lede">These options set limits, control autopilot, and turn on special features.</p>
+
+  <h3>Limits and autopilot — <code>execution</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>execution.maxToolTurns</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>Max. model turns for each request. <code>0</code> stops all model calls.</td></tr>
+    <tr><td><code>execution.limits.maxAiCredits</code></td><td><code>number</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Max. AI Credits for the session. Min. 30.</td></tr>
+    <tr><td><code>execution.autopilot.continuationEnabled</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Lets the agent continue by itself in autopilot. Default: <code>true</code>.</td></tr>
+    <tr><td><code>execution.autopilot.maxContinues</code></td><td><code>number</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Max. automatic continues. Default: 5. <code>0</code>: none.</td></tr>
+  </table></div>
+
+  <h3>Experiments — <code>experiments</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>experiments.enableExperimentalMode</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Turns on experimental features. Default: <code>false</code> in <code>"empty"</code> mode.</td></tr>
+    <tr><td><code>experiments.flags</code></td><td><code>Record&lt;string, boolean&gt;</code></td><td><span class="b o">Optional</span></td><td>Feature flag values from your app.</td></tr>
+  </table></div>
+
+  <h3>GitHub identity — <code>github</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>github.token</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A GitHub token only for this session. Different sessions can use different users. Do not use with <code>tokenProvider</code>.</td></tr>
+    <tr><td><code>github.tokenProvider</code></td><td><code>({ host, sessionId?, reason }) =&gt; { kind: "token", accessToken, expiresIn }</code></td><td><span class="b o">Optional</span></td><td>Gets short-lived tokens when needed. <code>expiresIn</code> is in seconds. More than 1 hour must remain.</td></tr>
+    <tr><td><code>github.fetchManagedSettings</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Gets the policy of your organization. Needs <code>github.token</code>. <code>approveAll</code> does not work with it.</td></tr>
+    <tr><td><code>github.telemetryEnabled</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td><code>false</code> turns off session telemetry.</td></tr>
+    <tr><td><code>github.interactiveUser</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Tells the runtime that a person types the messages. Default: <code>false</code>.</td></tr>
+    <tr><td><code>github.capi</code>, <code>github.mcp</code></td><td>objects</td><td><span class="b o">Optional</span></td><td>See <a href="#models">Models</a> and <a href="#mcp">MCP servers</a>.</td></tr>
+  </table></div>
+
+  <h3>Canvases and extensions</h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>canvases.definitions</code></td><td><code>Canvas[]</code></td><td><span class="b o">Optional</span></td><td>Canvases (interactive panels) that your app supplies. Make them with <code>createCanvas</code>.</td></tr>
+    <tr><td><code>canvases.requestRenderer</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Gives the model the canvas tools. Use only if your app can show canvases. Default: off.</td></tr>
+    <tr><td><code>canvases.provider</code></td><td><code>{ id, name? }</code></td><td><span class="b o">Optional</span></td><td>A stable ID for your canvas provider.</td></tr>
+    <tr><td><code>extensions.enabled</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Turns on extension tools. Default: off.</td></tr>
+    <tr><td><code>extensions.sdkPath</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A different SDK folder for extension processes.</td></tr>
+    <tr><td><code>extensions.identity</code></td><td><code>{ source, name }</code></td><td><span class="b o">Optional</span></td><td>A stable ID for this extension connection.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ TELEMETRY & NETWORK ============ -->
+<section id="telemetry">
+  <h2><svg><use href="#i-chart"/></svg>Telemetry &amp; network</h2>
+  <p class="lede">Telemetry records what the runtime does, so you can find problems. Network options let your app control proxies.</p>
+
+  <div class="codewrap"><pre><code>const client = new CopilotClient({
+    mode: "coding-agent",
+    observability: {
+        telemetry: { otlpEndpoint: "http://localhost:4318" },
+    },
+});</code></pre></div>
+
+  <h3>Telemetry — <code>observability.telemetry</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>otlpEndpoint</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The address of your OpenTelemetry collector.</td></tr>
+    <tr><td><code>otlpProtocol</code></td><td><code>"http/json" | "http/protobuf"</code></td><td><span class="b o">Optional</span></td><td>The format for the collector.</td></tr>
+    <tr><td><code>exporterType</code></td><td><code>"otlp-http" | "file"</code></td><td><span class="b o">Optional</span></td><td>Send to a collector or write to a file.</td></tr>
+    <tr><td><code>filePath</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The file for trace output (JSON lines).</td></tr>
+    <tr><td><code>sourceName</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The instrumentation name.</td></tr>
+    <tr><td><code>captureContent</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Records the message text too. Be careful with private data.</td></tr>
+  </table></div>
+  <div class="note"><strong>Turn off Copilot telemetry</strong>Set the environment variable <code>COPILOT_TELEMETRY_DISABLED=true</code> before you start your program.</div>
+
+  <h3>Network — client option <code>network</code> <span class="b x">Experimental</span></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>scope</code></td><td><code>"connection" | "runtime"</code></td><td><span class="b o">Optional</span></td><td><code>"connection"</code> (default): only for your sessions. <code>"runtime"</code>: also for background traffic.</td></tr>
+    <tr><td><code>resolveProxy</code></td><td><code>({ url }, signal) =&gt; Promise&lt;string | undefined&gt;</code></td><td><span class="b o">Optional</span></td><td>Returns the proxy, for example <code>"PROXY proxy.example:8080; DIRECT"</code>. Return <code>undefined</code> to let the runtime decide.</td></tr>
+    <tr><td><code>authenticateNegotiate</code></td><td><code>({ spn }, signal) =&gt; Promise&lt;string | undefined&gt;</code></td><td><span class="b o">Optional</span></td><td>Returns a Kerberos token for the proxy.</td></tr>
+    <tr><td><code>authenticateBasic</code></td><td><code>({ proxy, realm, previousRejected }, signal) =&gt; { username, password }</code></td><td><span class="b o">Optional</span></td><td>Returns a user name and password for the proxy.</td></tr>
+  </table></div>
+  <div class="warn"><strong>Keep secrets safe</strong>Do not write tokens or passwords to logs.</div>
+</section>
+
+<!-- ============ TROUBLESHOOTING ============ -->
+<section id="troubleshooting">
+  <h2><svg><use href="#i-alert"/></svg>Errors &amp; fixes</h2>
+  <p class="lede">Put your calls in <code>try</code> / <code>catch</code>. Then look at the table for common problems.</p>
+
+  <div class="codewrap"><pre><code>try {
+    const session = await client.createSession({});
+    await session.sendAndWait({ prompt: "Hello" });
+} catch (error) {
+    console.error("Error:", error instanceof Error ? error.message : error);
+}</code></pre></div>
+
+  <div class="tw"><table>
+    <tr><th>Problem</th><th>Possible cause</th><th>Fix</th></tr>
+    <tr><td>Error: <code>mode</code> is missing</td><td>The client option <code>mode</code> is required.</td><td>Add <code>mode: "coding-agent"</code> or <code>mode: "empty"</code>.</td></tr>
+    <tr><td><code>Cannot use import statement outside a module</code></td><td>Node.js reads your file as CommonJS.</td><td>Name the file <code>.mjs</code>, or add <code>"type": "module"</code> to <code>package.json</code>.</td></tr>
+    <tr><td>Sign-in error</td><td>No GitHub sign-in was found.</td><td>Sign in with <code>gh auth login</code>, or set <code>GH_TOKEN</code>, or use <code>github.token</code>.</td></tr>
+    <tr><td>The program waits and does not end</td><td>A permission request waits for an answer.</td><td>Add <code>permissions.onRequest</code>.</td></tr>
+    <tr><td>The program does not end after the reply</td><td>The client is still running.</td><td>Call <code>session.disconnect()</code> and <code>client.stop()</code>.</td></tr>
+    <tr><td><code>approveAll</code> throws an error</td><td><code>github.fetchManagedSettings</code> is <code>true</code>.</td><td>Write your own permission handler.</td></tr>
+    <tr><td>The model sees "Tool execution failed"</td><td>Your tool handler threw an error.</td><td>Return <code>{ resultType: "failure", textResultForLlm: "reason" }</code>.</td></tr>
+    <tr><td>Tool name clash error</td><td>Your tool has the same name as a built-in tool.</td><td>Rename it, or set <code>overridesBuiltInTool: true</code>.</td></tr>
+    <tr><td>Error with your own provider</td><td>The model is missing, or the provider type is wrong.</td><td>Set <code>model</code>. For Azure, use <code>type: "azure"</code> and only the host in <code>baseUrl</code>.</td></tr>
+    <tr><td><code>session.ui</code> throws an error</td><td>No host can show dialogs.</td><td>Check <code>session.capabilities.ui?.elicitation</code> first.</td></tr>
+    <tr><td>Images are not sent</td><td>The format is not supported.</td><td>Use PNG, JPEG, WebP or GIF.</td></tr>
+    <tr><td><code>stop()</code> takes too long</td><td>Clean-up is slow.</td><td>Use <code>forceStop()</code>.</td></tr>
+    <tr><td>In <code>"empty"</code> mode, nothing works</td><td>Features are off, and required options are missing.</td><td>Set <code>runtime.baseDirectory</code> or <code>sessionFs</code>, and <code>tools.availableTools</code> on each session.</td></tr>
+  </table></div>
+  <p>To see more details, set <code>observability: { logLevel: "debug" }</code> on the client.</p>
+</section>
+
+<!-- ============ GLOSSARY ============ -->
+<section id="glossary">
+  <h2><svg><use href="#i-list"/></svg>Glossary</h2>
+  <p class="lede">Short meanings of the words in this cookbook.</p>
+  <div class="tw"><table>
+    <tr><th>Word</th><th>Meaning</th></tr>
+    <tr><td>Agent</td><td>An AI that can do steps by itself, for example use tools.</td></tr>
+    <tr><td>Attachment</td><td>A file, folder, text part or image that you send with a prompt.</td></tr>
+    <tr><td>BYOK</td><td>"Bring Your Own Key". You use your own model provider and key.</td></tr>
+    <tr><td>Compaction</td><td>The runtime makes old history shorter, so the conversation can continue.</td></tr>
+    <tr><td>Context window</td><td>The amount of text that the model can read at one time.</td></tr>
+    <tr><td>Elicitation</td><td>A form that asks the user for information.</td></tr>
+    <tr><td>Event</td><td>A notice from the session about something that occurred.</td></tr>
+    <tr><td>Handler</td><td>A function that you give to the SDK. The SDK calls it when something occurs.</td></tr>
+    <tr><td>Hook</td><td>A handler that runs at a fixed point, for example before a tool runs.</td></tr>
+    <tr><td>MCP</td><td>Model Context Protocol. A standard way to give tools to an AI.</td></tr>
+    <tr><td>Model</td><td>The AI that reads the prompt and writes the reply.</td></tr>
+    <tr><td>Prompt</td><td>The text that you send to the model.</td></tr>
+    <tr><td>Reasoning effort</td><td>How much the model thinks before it replies.</td></tr>
+    <tr><td>Runtime</td><td>The Copilot program that does the work. The SDK talks to it.</td></tr>
+    <tr><td>Schema</td><td>A description of the shape of data, for example "an object with a number field".</td></tr>
+    <tr><td>Session</td><td>One conversation with its history and settings.</td></tr>
+    <tr><td>Skill</td><td>A set of instructions that the agent loads when it needs them.</td></tr>
+    <tr><td>Streaming</td><td>The reply comes in small parts while the model writes it.</td></tr>
+    <tr><td>Sub-agent</td><td>An agent that the main agent calls to do a part of the work.</td></tr>
+    <tr><td>System message</td><td>The basic instructions that the model gets before your prompt.</td></tr>
+    <tr><td>Token</td><td>1) A small part of text that the model reads. 2) A secret key for sign-in.</td></tr>
+    <tr><td>Tool</td><td>A function that the model can ask to run.</td></tr>
+    <tr><td>Turn</td><td>One cycle: the model reads, thinks, and replies or calls tools.</td></tr>
+    <tr><td>Zod</td><td>A JavaScript library to describe and check the shape of data.</td></tr>
+  </table></div>
+</section>
+
+</main>
+
+<script>
+(function () {
+  // Copy buttons on code blocks
+  document.querySelectorAll(".codewrap").forEach(function (wrap) {
+    var btn = document.createElement("button");
+    btn.className = "copy"; btn.type = "button"; btn.textContent = "Copy";
+    btn.addEventListener("click", function () {
+      var text = wrap.querySelector("pre").innerText;
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+      });
+    });
+    wrap.appendChild(btn);
+  });
+
+  // Highlight the current section in the nav
+  var links = {};
+  document.querySelectorAll("#navlist a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        Object.values(links).forEach(function (a) { a.classList.remove("active"); });
+        var a = links[e.target.id]; if (a) a.classList.add("active");
+      }
+    });
+  }, { rootMargin: "-20% 0px -70% 0px" });
+  document.querySelectorAll("main section").forEach(function (s) { obs.observe(s); });
+
+  // Filter topics: matches the nav label or any text in the section
+  var filter = document.getElementById("filter");
+  filter.addEventListener("input", function () {
+    var q = filter.value.trim().toLowerCase();
+    document.querySelectorAll("#navlist li").forEach(function (li) {
+      var id = li.querySelector("a").getAttribute("href").slice(1);
+      var sec = document.getElementById(id);
+      var hit = !q || li.textContent.toLowerCase().includes(q) || sec.textContent.toLowerCase().includes(q);
+      li.classList.toggle("hidden", !hit);
+    });
+  });
+
+  // Mobile menu
+  var nav = document.getElementById("side");
+  document.getElementById("menuBtn").addEventListener("click", function () { nav.classList.toggle("open"); });
+  nav.addEventListener("click", function (e) { if (e.target.closest("a")) nav.classList.remove("open"); });
+})();
+</script>
+</body>
+</html>

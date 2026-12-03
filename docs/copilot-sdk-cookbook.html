@@ -124,6 +124,9 @@ td:nth-child(2){color:var(--muted);font-size:13.5px;min-width:120px}
 td:nth-child(2) code{background:none;padding:0;color:var(--ink-2)}
 td:nth-child(3){white-space:nowrap}
 td[colspan]{background:#faf8ff;font-weight:700;color:var(--ink)}
+.free td,.free td:first-child,.free td:nth-child(3){white-space:normal}
+.free td:first-child{min-width:150px}
+.free td:nth-child(2){color:var(--ink-2);font-size:14px}
 
 /* Pills */
 .b{display:inline-block;font:700 11.5px/1 var(--sans);padding:5px 11px;border-radius:999px;vertical-align:1px}
@@ -218,6 +221,10 @@ td[colspan]{background:#faf8ff;font-weight:700;color:var(--ink)}
     <li><a href="#state"><svg><use href="#i-db"/></svg><span class="lbl">State &amp; memory</span></a></li>
     <li><a href="#files-git"><svg><use href="#i-folder"/></svg><span class="lbl">Files, Git &amp; instructions</span></a></li>
     <li><a href="#execution"><svg><use href="#i-gauge"/></svg><span class="lbl">Limits &amp; other options</span></a></li>
+    <li><a href="#workflows"><svg><use href="#i-list"/></svg><span class="lbl">Workflows</span></a></li>
+    <li><a href="#extensions"><svg><use href="#i-plug"/></svg><span class="lbl">Write an extension</span></a></li>
+    <li><a href="#canvas"><svg><use href="#i-file"/></svg><span class="lbl">Build a canvas</span></a></li>
+    <li><a href="#hosting"><svg><use href="#i-server"/></svg><span class="lbl">Advanced hosting</span></a></li>
     <li><a href="#telemetry"><svg><use href="#i-chart"/></svg><span class="lbl">Telemetry &amp; network</span></a></li>
     <li><a href="#troubleshooting"><svg><use href="#i-alert"/></svg><span class="lbl">Errors &amp; fixes</span></a></li>
     <li><a href="#glossary"><svg><use href="#i-list"/></svg><span class="lbl">Glossary</span></a></li>
@@ -296,7 +303,11 @@ td[colspan]{background:#faf8ff;font-weight:700;color:var(--ink)}
     <a class="tile" href="#state"><span class="ic"><svg><use href="#i-db"/></svg></span><b>State &amp; memory</b><span>Control history, compaction and memory.</span></a>
     <a class="tile" href="#files-git"><span class="ic"><svg><use href="#i-folder"/></svg></span><b>Files, Git &amp; instructions</b><span>Folders, Git and instruction files.</span></a>
     <a class="tile" href="#execution"><span class="ic"><svg><use href="#i-gauge"/></svg></span><b>Limits &amp; other options</b><span>Limits, autopilot and special features.</span></a>
-    <a class="tile" href="#telemetry"><span class="ic"><svg><use href="#i-chart"/></svg></span><b>Telemetry &amp; network</b><span>Traces, logs and proxy settings.</span></a>
+    <a class="tile" href="#workflows"><span class="ic"><svg><use href="#i-list"/></svg></span><b>Workflows</b><span>Multi-step runs with phases, sub-agents and limits.</span></a>
+    <a class="tile" href="#extensions"><span class="ic"><svg><use href="#i-plug"/></svg></span><b>Write an extension</b><span>joinSession, the manifest and activation.</span></a>
+    <a class="tile" href="#canvas"><span class="ic"><svg><use href="#i-file"/></svg></span><b>Build a canvas</b><span>Canvases with actions and close handlers.</span></a>
+    <a class="tile" href="#hosting"><span class="ic"><svg><use href="#i-server"/></svg></span><b>Advanced hosting</b><span>Decisions, fetch, AHP host, policy, storage, transport.</span></a>
+    <a class="tile" href="#telemetry"><span class="ic"><svg><use href="#i-chart"/></svg></span><b>Telemetry &amp; network</b><span>Tokens, cost, traces, logs and proxy settings.</span></a>
     <a class="tile" href="#troubleshooting"><span class="ic"><svg><use href="#i-alert"/></svg></span><b>Errors &amp; fixes</b><span>Common problems and how to fix them.</span></a>
     <a class="tile" href="#glossary"><span class="ic"><svg><use href="#i-list"/></svg></span><b>Glossary</b><span>Short meanings of the words used here.</span></a>
   </div>
@@ -498,14 +509,17 @@ await client.start();</code></pre></div>
     <tr><td><code>getLastSessionId()</code></td><td>none</td><td>Gets the ID of the most recent session.</td></tr>
     <tr><td><code>deleteSession(id)</code></td><td><code>sessionId</code> <span class="b r">Required</span></td><td>Deletes a session and its data from the disk.</td></tr>
     <tr><td><code>listModels()</code></td><td>none</td><td>Lists the models that you can use.</td></tr>
-    <tr><td><code>ping(message?)</code></td><td><code>string</code> <span class="b o">Optional</span></td><td>Checks the connection. Returns the message and a timestamp.</td></tr>
-    <tr><td><code>getStatus()</code></td><td>none</td><td>Gets the runtime version and protocol version.</td></tr>
-    <tr><td><code>getAuthStatus()</code></td><td>none</td><td>Tells you if you are signed in, and as which user.</td></tr>
+    <tr><td><code>ping(message?)</code></td><td><code>string</code> <span class="b o">Optional</span></td><td>Checks the connection. Returns <code>message</code>, <code>timestamp</code> and <code>protocolVersion?</code>.</td></tr>
+    <tr><td><code>getStatus()</code></td><td>none</td><td>Gets the runtime version. Returns <code>version</code>, <code>protocolVersion</code> and <code>hostDiagnostics?</code> (host data, when the runtime gives it).</td></tr>
+    <tr><td><code>getAuthStatus()</code></td><td>none</td><td>Tells you if you are signed in, and as which user. Returns <code>isAuthenticated</code>, <code>authType?</code>, <code>host?</code>, <code>login?</code> and <code>statusMessage?</code>. <code>authType</code> is one of <code>"user"</code>, <code>"env"</code>, <code>"gh-cli"</code>, <code>"hmac"</code>, <code>"api-key"</code>, <code>"token"</code>, <code>"account"</code>, <code>"token-provider"</code>, <code>"copilot-api-token"</code>.</td></tr>
     <tr><td><code>getForegroundSessionId()</code></td><td>none</td><td>Gets the session that the user interface shows now.</td></tr>
     <tr><td><code>setForegroundSessionId(id)</code></td><td><code>sessionId</code> <span class="b r">Required</span></td><td>Asks the user interface to show a session.</td></tr>
     <tr><td><code>onLifecycle(type?, handler)</code></td><td>event type <span class="b o">Optional</span>, handler <span class="b r">Required</span></td><td>Listens for session lifecycle events: <code>session.created</code>, <code>session.deleted</code>, <code>session.updated</code>, <code>session.foreground</code>, <code>session.background</code>. Returns a function that stops the listener.</td></tr>
     <tr><td><code>startAhpHost(options)</code></td><td><code>AhpHostOptions</code> <span class="b r">Required</span></td><td><span class="b x">Exp.</span> Starts an Agent Host Protocol server, so other apps can connect to this runtime.</td></tr>
-    <tr><td><code>rpc</code></td><td>property</td><td>Low-level access to every runtime method. Use it only when no simple method exists.</td></tr>
+    <tr><td><code>onExtensionHostStateChanged(handler)</code></td><td><code>(sessionId) =&gt; void</code> <span class="b r">Required</span></td><td>Listens for extension-state changes. The handler gets the session ID. Subscribe before you turn the notifications on. Returns a function that stops the listener.</td></tr>
+    <tr><td><code>setExtensionHostStateNotificationsEnabled(enabled)</code></td><td><code>boolean</code> <span class="b r">Required</span></td><td>Turns extension-state notifications on or off. Starts the client if needed. Only the original SDK-owned runtime can turn them on.</td></tr>
+    <tr><td><code>decisions</code></td><td>property</td><td><span class="b x">Exp.</span> Asks Copilot decision models one-off yes/no, pick-one and rating questions: <code>listModels()</code>, <code>ask(request)</code>, <code>yesNo(question, context)</code>. Needs the runtime feature flag <code>DECISIONS_API</code> (the environment variable <code>COPILOT_CLI_ENABLED_FEATURE_FLAGS=DECISIONS_API</code> turns it on). See <a href="#hosting">Advanced hosting</a>.</td></tr>
+    <tr><td><code>rpc</code></td><td>property</td><td><span class="b x">Exp.</span> Low-level access to every runtime method. Use it only when no simple method exists. The main groups are <code>models</code>, <code>sessions</code>, <code>account</code>, <code>mcp</code>, <code>skills</code>, <code>plugins</code>, <code>agents</code>, <code>tools</code>, <code>providers</code>, <code>permissions</code>, <code>sandbox</code> and <code>logging</code>. All groups are experimental.</td></tr>
   </table></div>
 </section>
 
@@ -576,13 +590,13 @@ await client.start();</code></pre></div>
     <tr><th>Property</th><th>What it gives you</th></tr>
     <tr><td><code>sessionId</code></td><td>The ID of the session.</td></tr>
     <tr><td><code>workspacePath</code></td><td>The folder for checkpoints, <code>plan.md</code> and files. Set only when infinite sessions are on.</td></tr>
-    <tr><td><code>capabilities</code></td><td>The features that the host supports, for example <code>capabilities.ui?.elicitation</code>. It updates automatically.</td></tr>
+    <tr><td><code>capabilities</code></td><td>The features that the host supports. It updates automatically. Fields under <code>ui</code>: <code>elicitation</code> (dialogs), <code>mcpApps</code> <span class="b x">Exp.</span> (<code>true</code> when the runtime accepted <code>mcp.enableApps</code>), <code>canvases</code>, <code>autoModeRecovery</code>. All are optional booleans.</td></tr>
     <tr><td><code>ui</code></td><td>Dialog methods: <code>confirm</code>, <code>select</code>, <code>input</code>, <code>elicitation</code>. See <a href="#interaction">Ask the user</a>.</td></tr>
     <tr><td><code>permissionModeResult</code></td><td>Tells you if <code>permissions.mode</code> was applied.</td></tr>
-    <tr><td><code>transcriptRecovery</code></td><td>Details of a history repair during resume, if one occurred.</td></tr>
+    <tr><td><code>transcriptRecovery</code></td><td>Details of a history repair during resume, if one occurred: <code>plannedBackupPath</code>, <code>invalidLineNumbers</code> (removed lines, counted from 1) and <code>sessionStartMoved</code>.</td></tr>
     <tr><td><code>openCanvases</code></td><td>The canvases that are open now.</td></tr>
-    <tr><td><code>workflow</code></td><td><span class="b x">Exp.</span> Runs multi-step workflows.</td></tr>
-    <tr><td><code>rpc</code></td><td>Low-level access to every session method.</td></tr>
+    <tr><td><code>workflow</code></td><td><span class="b x">Exp.</span> Runs multi-step workflows. See <a href="#workflows">Workflows</a>.</td></tr>
+    <tr><td><code>rpc</code></td><td><span class="b x">Exp.</span> Low-level access to every session method. The main groups are <code>model</code>, <code>mcp</code>, <code>plan</code>, <code>workspaces</code>, <code>tasks</code>, <code>skills</code>, <code>tools</code>, <code>permissions</code>, <code>ui</code>, <code>history</code>, <code>commands</code> and <code>workflow</code>. All groups are experimental.</td></tr>
   </table></div>
 
   <h3>Session methods</h3>
@@ -593,7 +607,7 @@ await client.start();</code></pre></div>
     <tr><td><code>sendAndWait(options, schema, timeout?)</code></td><td>message <span class="b r">Required</span>, Zod schema <span class="b r">Required</span>, timeout <span class="b o">Optional</span></td><td>Sends a message and returns a typed object. See <a href="#messages">Send messages</a>.</td></tr>
     <tr><td><code>on(type, handler)</code></td><td>event type <span class="b o">Optional</span>, handler <span class="b r">Required</span></td><td>Listens for events. Returns a function that stops the listener.</td></tr>
     <tr><td><code>abort()</code></td><td>none</td><td>Stops the work on the current message.</td></tr>
-    <tr><td><code>setModel(model, options?)</code></td><td>model <span class="b r">Required</span>, <code>{ reasoningEffort?, autoTier?, fusionTier? }</code> <span class="b o">Optional</span></td><td>Changes the model for the next message. The history stays.</td></tr>
+    <tr><td><code>setModel(model, options?)</code></td><td>model <span class="b r">Required</span>, <code>{ reasoningEffort?, reasoningSummary?, contextTier?, modelCapabilities?, autoTier?, fusionTier? }</code> <span class="b o">Optional</span></td><td>Changes the model for the next message. The history stays. <code>autoTier</code> works only with the model <code>"auto"</code>. Set it to <code>null</code> to go back to the default Auto routing.</td></tr>
     <tr><td><code>setAutoTier(tier)</code></td><td><code>"efficiency" | "balance" | "intelligence" | "fast" | null</code></td><td>Changes the routing preference for the <code>auto</code> model.</td></tr>
     <tr><td><code>setFusionTier(tier)</code></td><td><code>"standard" | "high" | "max"</code></td><td>Changes the Copilot Fusion tier.</td></tr>
     <tr><td><code>setTools(tools)</code></td><td><code>Tool[]</code> <span class="b r">Required</span></td><td><span class="b x">Exp.</span> Replaces your tools. <code>[]</code> removes all your tools.</td></tr>
@@ -601,6 +615,7 @@ await client.start();</code></pre></div>
     <tr><td><code>getRawEvents()</code></td><td>none</td><td>Gets the events in their raw saved form.</td></tr>
     <tr><td><code>disconnect()</code></td><td>none</td><td>Closes the session. The data stays on the disk, so you can resume later.</td></tr>
     <tr><td><code>setSessionCreationHandler(handler?)</code></td><td>handler <span class="b o">Optional</span></td><td>Lets the agent ask your app to make new sessions.</td></tr>
+    <tr><td><code>log(message, options?)</code></td><td><code>string</code> <span class="b r">Required</span>, <code>{ level?: "info" | "warning" | "error", ephemeral?: boolean }</code> <span class="b o">Optional</span></td><td>Writes a message to the session timeline. It comes in the event stream. A message that is not ephemeral is also saved to disk. See <a href="#telemetry">Telemetry</a>.</td></tr>
   </table></div>
 </section>
 
@@ -677,7 +692,7 @@ await session.setModel("claude-sonnet-4.5");</code></pre></div>
   <h3>Model tuning — <code>inference</code></h3>
   <div class="tw"><table>
     <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
-    <tr><td><code>inference.reasoningEffort</code></td><td><code>"low" | "medium" | "high" | "xhigh" | "max"</code></td><td><span class="b o">Optional</span></td><td>How much the model "thinks" before it replies. More effort is slower but can be better. Only some models support it. Check with <code>listModels()</code>.</td></tr>
+    <tr><td><code>inference.reasoningEffort</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>How much the model "thinks" before it replies, for example <code>"low"</code>, <code>"medium"</code>, <code>"high"</code>, <code>"xhigh"</code> or <code>"max"</code>. More effort is slower but can be better. Each model defines its own values. Check with <code>listModels()</code>. Your own providers can add values.</td></tr>
     <tr><td><code>inference.reasoningSummary</code></td><td><code>"none" | "concise" | "detailed"</code></td><td><span class="b o">Optional</span></td><td>How much of the reasoning summary the model shows.</td></tr>
     <tr><td><code>inference.contextTier</code></td><td><code>"default" | "long_context"</code></td><td><span class="b o">Optional</span></td><td><code>"long_context"</code> uses a larger memory window, if the model has one.</td></tr>
     <tr><td><code>inference.allowMultipleToolCalls</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Lets the model ask for many tool calls in one reply. Default: <code>true</code>.</td></tr>
@@ -743,7 +758,7 @@ inference: {
     <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
     <tr><td><code>name</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>A name for this provider. Do not use <code>/</code>.</td></tr>
     <tr><td><code>baseUrl</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>The address of the API.</td></tr>
-    <tr><td><code>type</code></td><td><code>"openai" | "azure" | "anthropic" | "google"</code></td><td><span class="b o">Optional</span></td><td>The kind of API. Default: <code>"openai"</code>. Use <code>"azure"</code> for <code>*.openai.azure.com</code>. <code>"google"</code> is experimental.</td></tr>
+    <tr><td><code>type</code></td><td><code>"openai" | "azure" | "anthropic" | "google" | "winml"</code></td><td><span class="b o">Optional</span></td><td>The kind of API. Default: <code>"openai"</code>. Use <code>"azure"</code> for <code>*.openai.azure.com</code>. <code>"google"</code> is experimental. <code>"winml"</code> runs a Windows ML model on the device from a local GGUF file.</td></tr>
     <tr><td><code>apiKey</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The API key. Local servers often do not need one.</td></tr>
     <tr><td><code>apiKeyCommand</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A command that prints a new API key before each request.</td></tr>
     <tr><td><code>bearerToken</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A bearer token. It has priority over <code>apiKey</code>.</td></tr>
@@ -869,7 +884,7 @@ const allowed = new ToolSet()
     .addMcp("github-list_issues"); // "&lt;server-key&gt;-&lt;tool-name&gt;"
 
 const session = await client.createSession({ tools: { availableTools: allowed } });</code></pre></div>
-  <p><code>BuiltInTools.Isolated</code> is a list of built-in tools that do not touch the host system.</p>
+  <p><code>toArray()</code> returns a copy of the list as <code>string[]</code>. <code>BuiltInTools.Isolated</code> is a list of built-in tools that do not touch the host system.</p>
 </section>
 
 <!-- ============ PERMISSIONS ============ -->
@@ -911,7 +926,10 @@ const session = await client.createSession({ tools: { availableTools: allowed } 
     <tr><td><code>"url"</code></td><td>Open a URL.</td><td></td></tr>
     <tr><td><code>"memory"</code></td><td>Save or read memory.</td><td></td></tr>
     <tr><td><code>"hook"</code></td><td>Run a hook.</td><td></td></tr>
-    <tr><td><code>"extension-launch"</code></td><td>Start an extension.</td><td></td></tr>
+    <tr><td><code>"extension-launch"</code></td><td>Start an extension.</td><td><code>extensionName</code></td></tr>
+    <tr><td><code>"extension-management"</code></td><td>Scaffold or reload an extension.</td><td><code>operation</code>, <code>extensionName</code></td></tr>
+    <tr><td><code>"extension-env-access"</code></td><td>An extension wants secret environment variables.</td><td><code>extensionName</code>, <code>environmentVariables</code> (names only, never values)</td></tr>
+    <tr><td><code>"workflow"</code></td><td>Run or write a workflow.</td><td><code>name</code>, <code>description</code>, <code>operation</code> (<code>"run"</code> or <code>"author"</code>), <code>phases</code>, <code>approvalKey</code>, <code>canPersistApproval</code>, <code>maxAiCredits</code>, <code>timeoutSeconds</code></td></tr>
   </table></div>
   <p>New kinds can come in later versions. Always add a default answer to your handler.</p>
 
@@ -920,18 +938,20 @@ const session = await client.createSession({ tools: { availableTools: allowed } 
     <tr><th>kind</th><th>Meaning</th><th>Extra fields</th></tr>
     <tr><td><code>"approve-once"</code></td><td>Allow this one request.</td><td>none</td></tr>
     <tr><td><code>"approve-for-session"</code></td><td>Allow it, and remember for this session.</td><td><code>approval</code> <span class="b o">Optional</span>, <code>domain</code> <span class="b o">Optional</span></td></tr>
+    <tr><td><code>"approve-read-only-for-session"</code></td><td>Allow read-only file access to some folders for this session.</td><td><code>directories</code> <span class="b r">Required</span> (one or more)</td></tr>
     <tr><td><code>"approve-for-location"</code></td><td>Allow it, and remember for this project folder.</td><td><code>approval</code> <span class="b r">Required</span>, <code>locationKey</code> <span class="b r">Required</span></td></tr>
     <tr><td><code>"approve-permanently"</code></td><td>Allow it for all sessions (URL domains).</td><td><code>domain</code> <span class="b r">Required</span></td></tr>
     <tr><td><code>"reject"</code></td><td>Do not allow it.</td><td><code>feedback</code> <span class="b o">Optional</span> — tells the model why</td></tr>
     <tr><td><code>"user-not-available"</code></td><td>Do not allow it, because no person can answer.</td><td>none</td></tr>
     <tr><td><code>"no-result"</code></td><td>Do not answer. Another connected client can answer.</td><td>none</td></tr>
   </table></div>
+  <p>The type also accepts older, past-tense kinds: <code>"approved"</code>, <code>"approved-for-session"</code>, <code>"approved-for-location"</code>, <code>"cancelled"</code>, <code>"denied-by-rules"</code>, <code>"denied-no-approval-rule-and-could-not-request-from-user"</code>, <code>"denied-interactively-by-user"</code>, <code>"denied-by-content-exclusion-policy"</code>, <code>"denied-by-permission-request-hook"</code>. They are experimental. Use the kinds in the table.</p>
 
   <h3>The <code>invocation</code> argument</h3>
   <p>It contains <code>sessionId</code>, <code>requestId</code>, <code>managedSettingsEnabled</code>, <code>promptRequest</code> (text for a prompt to a person) and, as experimental fields, <code>assistedApprovalAssessment</code> and <code>programToolCallId</code>.</p>
 
   <h3>Mark answers from a person</h3>
-  <p>When a person answers in your user interface, wrap the answer with <code>createAttributedResult</code>. The runtime then knows that a person made the decision.</p>
+  <p>When a person answers in your user interface, wrap the answer with <code>createAttributedResult</code>. The runtime then knows that a person made the decision. The function also works for answers to <code>onUserInputRequest</code>, <code>onExitPlanModeRequest</code> and <code>onElicitationRequest</code>. It sets their <code>decisionContext</code> field. You can also set <code>decisionContext</code> yourself. The runtime accepts the label only from the connection that owns the session.</p>
   <div class="codewrap"><pre><code>import { createAttributedResult } from "@microsoft/copilot-sdk";
 
 const byPerson = { source: "human_response", responseCapability: "interactive",
@@ -969,12 +989,12 @@ onRequest: async (request) =&gt; createAttributedResult({ kind: "approve-once" }
   <h3>Interaction options — <code>interaction</code></h3>
   <div class="tw"><table>
     <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
-    <tr><td><code>interaction.onUserInputRequest</code></td><td><code>(request, { sessionId }) =&gt; { answer, wasFreeform }</code></td><td><span class="b o">Optional</span></td><td>Answers simple questions from the agent. Turns on the <code>ask_user</code> tool. The request has <code>question</code>, <code>choices?</code>, <code>allowFreeform?</code> and <code>requestId?</code>.</td></tr>
-    <tr><td><code>interaction.onElicitationRequest</code></td><td><code>(context) =&gt; { action, content? }</code></td><td><span class="b o">Optional</span></td><td>Shows a form to the user. <code>action</code> is <code>"accept"</code>, <code>"decline"</code> or <code>"cancel"</code>. Turns on <code>capabilities.ui.elicitation</code>.</td></tr>
+    <tr><td><code>interaction.onUserInputRequest</code></td><td><code>(request, { sessionId }) =&gt; { answer, wasFreeform }</code></td><td><span class="b o">Optional</span></td><td>Answers simple questions from the agent. Turns on the <code>ask_user</code> tool. The request has <code>question</code>, <code>choices?</code>, <code>allowFreeform?</code>, <code>requestId?</code> and <code>imageAttachmentConstraints?</code> (<code>allowedMimeTypes</code>, <code>maxBytesPerImage</code>, <code>maxCount</code>; present only when images are allowed).</td></tr>
+    <tr><td><code>interaction.onElicitationRequest</code></td><td><code>(context) =&gt; { action, content? }</code></td><td><span class="b o">Optional</span></td><td>Shows a form to the user. The context has <code>sessionId</code>, <code>message</code>, <code>requestedSchema?</code>, <code>mode?</code> (<code>"form"</code> or <code>"url"</code>), <code>url?</code>, <code>elicitationSource?</code> (for example the MCP server name) and <code>requestId?</code>. <code>action</code> is <code>"accept"</code>, <code>"decline"</code> or <code>"cancel"</code>. Turns on <code>capabilities.ui.elicitation</code>.</td></tr>
     <tr><td><code>interaction.askUserVariant</code></td><td><code>"legacy" | "elicitation"</code></td><td><span class="b o">Optional</span></td><td>The shape of the <code>ask_user</code> tool. Default: <code>"legacy"</code>. Use <code>"elicitation"</code> together with <code>onElicitationRequest</code>.</td></tr>
-    <tr><td><code>interaction.onShellAuthenticationRequest</code></td><td><code>(request, { sessionId, signal }) =&gt; response</code></td><td><span class="b o">Optional</span></td><td>Answers password prompts from <code>sudo -A</code>, <code>ssh</code> or <code>git</code>. The model never sees the answer. Return <code>{ action: "accept", value }</code> or <code>{ action: "cancel" }</code>.</td></tr>
+    <tr><td><code>interaction.onShellAuthenticationRequest</code></td><td><code>(request, { sessionId, signal }) =&gt; response</code></td><td><span class="b o">Optional</span></td><td>Answers password prompts from <code>sudo -A</code>, <code>ssh</code> or <code>git</code>. The model never sees the answer. The request has <code>requestId</code>, <code>program</code>, <code>prompt</code>, <code>inputKind</code> (<code>"secret"</code>, <code>"text"</code> or <code>"confirm"</code>), <code>command</code> and <code>cwd</code>. Return <code>{ action: "accept", value }</code> or <code>{ action: "cancel" }</code>. Answer a <code>"confirm"</code> request with <code>"yes"</code>.</td></tr>
     <tr><td><code>interaction.onExitPlanModeRequest</code></td><td><code>(request) =&gt; { approved, selectedAction?, feedback? }</code></td><td><span class="b o">Optional</span></td><td>Approves or rejects a plan. The request has <code>summary</code>, <code>planContent?</code>, <code>actions</code> and <code>recommendedAction</code>.</td></tr>
-    <tr><td><code>interaction.onAutoModeSwitchRequest</code></td><td><code>(request) =&gt; "yes" | "yes_always" | "no"</code></td><td><span class="b o">Optional</span></td><td>Asks if the session can switch to the <code>auto</code> model after a rate limit.</td></tr>
+    <tr><td><code>interaction.onAutoModeSwitchRequest</code></td><td><code>(request) =&gt; "yes" | "yes_always" | "no"</code></td><td><span class="b o">Optional</span></td><td>Asks if the session can switch to the <code>auto</code> model after a rate limit. The request has <code>errorCode?</code>, <code>retryAfterSeconds?</code> and <code>autoModeRecovery?</code>. <code>autoModeRecovery</code> comes only when the runtime offers to retry the current request: <code>{ requestId, originalModel, allowAlways, interactionId?, originatingMessageId? }</code>.</td></tr>
     <tr><td><code>interaction.autoModeRecovery</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Lets the runtime retry the current request with Auto. Needs <code>onAutoModeSwitchRequest</code>. Default: <code>false</code>.</td></tr>
     <tr><td><code>interaction.commands</code></td><td><code>{ name, description?, handler }[]</code></td><td><span class="b o">Optional</span></td><td>Adds slash commands, for example <code>/deploy</code>. The handler gets <code>{ sessionId, command, commandName, args }</code>.</td></tr>
   </table></div>
@@ -993,7 +1013,7 @@ onRequest: async (request) =&gt; createAttributedResult({ kind: "approve-once" }
     const env = await session.ui.select("Pick an environment", ["prod", "staging"]);
     const name = await session.ui.input("Project name:", { minLength: 1, maxLength: 50 });
 }</code></pre></div>
-  <p>Form fields in <code>requestedSchema.properties</code> can be: text (<code>minLength</code>, <code>maxLength</code>, <code>format</code>: <code>email</code>, <code>uri</code>, <code>date</code>, <code>date-time</code>), a list of choices (<code>enum</code> or <code>oneOf</code>), multiple choices (<code>type: "array"</code>), <code>boolean</code>, or <code>number</code>/<code>integer</code> (<code>minimum</code>, <code>maximum</code>). Each field can have <code>title</code>, <code>description</code> and <code>default</code>.</p>
+  <p>Form fields in <code>requestedSchema.properties</code> can be: text (<code>minLength</code>, <code>maxLength</code>, <code>format</code>: <code>email</code>, <code>uri</code>, <code>date</code>, <code>date-time</code>), a list of choices (<code>enum</code> with optional <code>enumNames</code> for display names, or <code>oneOf</code> with <code>{ const, title }</code>), multiple choices (<code>type: "array"</code> with <code>items.enum</code> or <code>items.anyOf</code>, and <code>minItems</code>, <code>maxItems</code>), <code>boolean</code>, or <code>number</code>/<code>integer</code> (<code>minimum</code>, <code>maximum</code>). Each field can have <code>title</code>, <code>description</code> and <code>default</code>.</p>
 </section>
 
 <!-- ============ EVENTS ============ -->
@@ -1022,25 +1042,69 @@ stop(); // Stop the first listener.</code></pre></div>
   <h3>Useful event types</h3>
   <div class="tw"><table>
     <tr><th>Event</th><th>When it comes</th><th>Useful data</th></tr>
+    <tr><td><code>session.start</code></td><td>The session starts.</td><td><code>sessionId</code>, <code>selectedModel</code>, <code>copilotVersion</code>, <code>startTime</code>, <code>context</code></td></tr>
+    <tr><td><code>session.resume</code></td><td>A saved session opens again.</td><td><code>resumeTime</code>, <code>eventCount</code>, <code>selectedModel</code>, <code>context</code></td></tr>
     <tr><td><code>user.message</code></td><td>A message was sent.</td><td><code>content</code>, <code>attachments</code>, <code>source</code></td></tr>
     <tr><td><code>assistant.turn_start</code></td><td>The agent starts a new turn.</td><td><code>turnId</code></td></tr>
-    <tr><td><code>assistant.message_delta</code></td><td>A part of the reply (streaming only).</td><td><code>deltaContent</code></td></tr>
+    <tr><td><code>assistant.intent</code></td><td>The agent says what it does now.</td><td><code>intent</code></td></tr>
+    <tr><td><code>assistant.message_delta</code></td><td>A part of the reply (streaming only).</td><td><code>deltaContent</code>, <code>messageId</code></td></tr>
     <tr><td><code>assistant.message</code></td><td>The full reply is ready.</td><td><code>content</code>, <code>messageId</code>, <code>toolRequests</code></td></tr>
-    <tr><td><code>assistant.reasoning_delta</code></td><td>A part of the reasoning (streaming only).</td><td><code>deltaContent</code></td></tr>
-    <tr><td><code>assistant.reasoning</code></td><td>The full reasoning is ready.</td><td><code>content</code></td></tr>
+    <tr><td><code>assistant.reasoning_delta</code></td><td>A part of the reasoning (streaming only).</td><td><code>deltaContent</code>, <code>reasoningId</code></td></tr>
+    <tr><td><code>assistant.reasoning</code></td><td>The full reasoning is ready.</td><td><code>content</code>, <code>reasoningId</code></td></tr>
+    <tr><td><code>assistant.turn_end</code></td><td>The agent ends a turn.</td><td><code>turnId</code></td></tr>
+    <tr><td><code>assistant.idle</code></td><td>The main agent loop stops. Background agents or shell commands can still run. Wait for <code>session.idle</code> for the end of all work.</td><td><code>aborted</code></td></tr>
     <tr><td><code>tool.execution_start</code></td><td>A tool call starts.</td><td><code>toolCallId</code>, <code>toolName</code>, <code>arguments</code></td></tr>
-    <tr><td><code>tool.execution_progress</code></td><td>A tool reports progress.</td><td><code>toolCallId</code>, <code>message</code></td></tr>
+    <tr><td><code>tool.execution_progress</code></td><td>A tool reports progress.</td><td><code>toolCallId</code>, <code>progressMessage</code></td></tr>
     <tr><td><code>tool.execution_complete</code></td><td>A tool call is done.</td><td><code>toolCallId</code>, <code>success</code>, <code>result</code>, <code>error</code></td></tr>
+    <tr><td><code>external_tool.requested</code> / <code>external_tool.completed</code></td><td>The runtime asks your client to run a tool. <code>completed</code> means the request is closed.</td><td><code>requestId</code>, <code>toolCallId</code>, <code>toolName</code>, <code>arguments</code></td></tr>
     <tr><td><code>permission.requested</code></td><td>The agent needs permission.</td><td><code>requestId</code>, <code>permissionRequest.kind</code></td></tr>
+    <tr><td><code>permission.completed</code></td><td>A permission request was answered. Close its dialog.</td><td><code>requestId</code>, <code>result</code>, <code>toolCallId</code></td></tr>
+    <tr><td><code>user_input.requested</code> / <code>user_input.completed</code></td><td>The agent asks the user a question, and gets the answer.</td><td><code>requestId</code>, <code>question</code>, <code>choices</code>, <code>answer</code>, <code>wasFreeform</code></td></tr>
+    <tr><td><code>elicitation.requested</code> / <code>elicitation.completed</code></td><td>A form or URL request opens, and is answered.</td><td><code>requestId</code>, <code>message</code>, <code>mode</code>, <code>requestedSchema</code>, <code>url</code>, <code>elicitationSource</code>, <code>action</code>, <code>content</code></td></tr>
+    <tr><td><code>exit_plan_mode.requested</code> / <code>exit_plan_mode.completed</code></td><td>The agent asks to leave plan mode, and gets the answer.</td><td><code>requestId</code>, <code>summary</code>, <code>planContent</code>, <code>actions</code>, <code>recommendedAction</code>, <code>approved</code>, <code>selectedAction</code>, <code>feedback</code></td></tr>
+    <tr><td><code>command.queued</code> / <code>command.execute</code> / <code>command.completed</code></td><td>A slash command waits, is sent to the client that owns it, or is done.</td><td><code>requestId</code>, <code>command</code>, <code>commandName</code>, <code>args</code></td></tr>
+    <tr><td><code>subagent.started</code> / <code>subagent.completed</code> / <code>subagent.failed</code></td><td>A sub-agent starts, ends, or fails.</td><td><code>toolCallId</code>, <code>agentName</code>, <code>agentDisplayName</code>, <code>model</code>, <code>error</code></td></tr>
+    <tr><td><code>skill.invoked</code></td><td>A skill is used.</td><td><code>name</code>, <code>path</code>, <code>source</code>, <code>content</code></td></tr>
+    <tr><td><code>hook.start</code> / <code>hook.end</code></td><td>A hook starts and ends.</td><td><code>hookInvocationId</code>, <code>hookType</code>, <code>input</code>, <code>output</code>, <code>success</code>, <code>error</code></td></tr>
+    <tr><td><code>session.mcp_server_status_changed</code></td><td>An MCP server changes state.</td><td><code>serverName</code>, <code>status</code> (<code>connected</code>, <code>failed</code>, <code>needs-auth</code>, <code>pending</code>, <code>disabled</code>, <code>stopped</code>, <code>not_configured</code>), <code>error</code></td></tr>
+    <tr><td><code>mcp.oauth_required</code></td><td>An MCP server needs sign-in.</td><td><code>requestId</code>, <code>serverName</code>, <code>serverUrl</code>, <code>reason</code></td></tr>
     <tr><td><code>session.idle</code></td><td>The session finished its work.</td><td><code>aborted</code></td></tr>
     <tr><td><code>session.error</code></td><td>An error occurred.</td><td><code>errorType</code>, <code>message</code>, <code>stack</code></td></tr>
-    <tr><td><code>session.warning</code></td><td>A warning, for example a blocked prompt.</td><td><code>warningType</code></td></tr>
-    <tr><td><code>session.compaction_start</code> / <code>_complete</code></td><td>The history is made shorter.</td><td>token counts</td></tr>
-    <tr><td><code>session.model_change</code></td><td>The model changed.</td><td></td></tr>
+    <tr><td><code>session.warning</code></td><td>A warning, for example a blocked prompt.</td><td><code>warningType</code>, <code>message</code></td></tr>
+    <tr><td><code>session.title_changed</code></td><td>The session has a new title.</td><td><code>title</code></td></tr>
+    <tr><td><code>session.context_changed</code></td><td>The working folder or Git state changed.</td><td><code>cwd</code>, <code>gitRoot</code>, <code>repository</code>, <code>branch</code>, <code>headCommit</code></td></tr>
+    <tr><td><code>session.model_change</code></td><td>The model changed.</td><td><code>previousModel</code>, <code>newModel</code>, <code>reasoningEffort</code></td></tr>
+    <tr><td><code>session.mode_changed</code></td><td>The agent mode changed.</td><td><code>previousMode</code>, <code>newMode</code> (<code>"interactive"</code>, <code>"plan"</code>, <code>"autopilot"</code>)</td></tr>
+    <tr><td><code>session.plan_changed</code></td><td>The plan file changed.</td><td><code>operation</code> (<code>"create"</code>, <code>"update"</code>, <code>"delete"</code>)</td></tr>
+    <tr><td><code>session.todos_changed</code></td><td>The todo list changed.</td><td>No data. Read the list with <code>session.rpc.plan.readSqlTodosWithDependencies()</code>.</td></tr>
+    <tr><td><code>session.task_complete</code></td><td>The agent says that the task is done.</td><td><code>success</code>, <code>summary</code>, <code>outcome</code></td></tr>
+    <tr><td><code>session.compaction_start</code> / <code>session.compaction_complete</code></td><td>The history is made shorter.</td><td><code>trigger</code>, <code>success</code>. Token counts: see <a href="#telemetry">Telemetry</a>.</td></tr>
+    <tr><td><code>session.truncation</code></td><td>Old messages were removed to fit the token limit.</td><td><code>tokenLimit</code>, <code>preTruncationTokensInMessages</code>, <code>postTruncationTokensInMessages</code>, <code>messagesRemovedDuringTruncation</code></td></tr>
+    <tr><td><code>session.snapshot_rewind</code></td><td>The session went back to an earlier event.</td><td><code>upToEventId</code>, <code>eventsRemoved</code></td></tr>
+    <tr><td><code>system.notification</code></td><td>The runtime tells the agent about something, for example a finished background task.</td><td><code>content</code>, <code>kind</code></td></tr>
+    <tr><td><code>workflow.run_started</code> / <code>workflow.run_updated</code> / <code>workflow.run_settled</code></td><td>A workflow run starts, changes, or ends. See <a href="#workflows">Workflows</a>.</td><td><code>runId</code>, <code>workflowName</code>, <code>attempt</code>, <code>revision</code>, <code>status</code>, <code>elapsedMs</code></td></tr>
+    <tr><td><code>session.canvas.opened</code></td><td>A canvas opens.</td><td><code>instanceId</code>, <code>canvasId</code>, <code>extensionId</code>, <code>title</code>, <code>url</code></td></tr>
+    <tr><td><code>capabilities.changed</code></td><td>Host features changed. The SDK updates <code>session.capabilities</code>.</td><td><code>ui</code></td></tr>
     <tr><td><code>session.shutdown</code></td><td>The session ends.</td><td><code>shutdownType</code>, <code>codeChanges</code></td></tr>
-    <tr><td><code>capabilities.changed</code></td><td>Host features changed. The SDK updates <code>session.capabilities</code>.</td><td></td></tr>
+    <tr><td><code>assistant.usage</code> / <code>session.usage_info</code> / <code>model.call_failure</code> / <code>model.call_finished</code> / <code>session.usage_checkpoint</code> / <code>session.quota_observation</code></td><td>Token, cost and timing numbers.</td><td>See <a href="#telemetry">Telemetry</a>.</td></tr>
   </table></div>
-  <p>There are many more event types. In TypeScript, the <code>SessionEvent</code> type lists all of them.</p>
+  <p>The next table names every other event type. In TypeScript, the <code>SessionEvent</code> type has the data of each one.</p>
+  <div class="tw"><table class="free">
+    <tr><th>Group</th><th>Event types</th></tr>
+    <tr><td>Messages and streaming</td><td><code>pending_messages.modified</code>, <code>assistant.server_tool_progress</code>, <code>assistant.tool_call_delta</code>, <code>assistant.streaming_delta</code>, <code>assistant.message_start</code>, <code>abort</code>, <code>system.message</code>, <code>instruction.update</code>, <code>ui.ephemeral_query</code></td></tr>
+    <tr><td>Tools, agents and skills</td><td><code>tool.user_requested</code>, <code>tool.shell_output</code>, <code>tool_search.activated</code>, <code>subagent.configured</code>, <code>subagent.selected</code>, <code>subagent.deselected</code>, <code>hook.progress</code>, <code>session.tools_updated</code>, <code>session.background_tasks_changed</code>, <code>session.skills_loaded</code>, <code>session.custom_agents_updated</code></td></tr>
+    <tr><td>Permissions and sandbox</td><td><code>session.sandbox_state_changed</code>, <code>session.permissions_changed</code>, <code>session.permission_recovery</code>, <code>human_response.recorded</code></td></tr>
+    <tr><td>Retired permission records (old sessions only; the runtime ignores them)</td><td><code>permission.carriedForward</code>, <code>permission.messageAuthorization</code>, <code>permission.messageAuthorizationRead</code>, <code>permission.messageAuthorizationDegraded</code>, <code>permission.assentDetected</code>, <code>permission.contextualAuthorization</code></td></tr>
+    <tr><td>Other prompts that need an answer</td><td><code>sampling.requested</code>, <code>sampling.completed</code>, <code>auto_mode_switch.requested</code>, <code>auto_mode_switch.completed</code>, <code>auto_mode_recovery_consent.requested</code>, <code>auto_mode_recovery_consent.completed</code>, <code>auto_mode_recovery.outcome</code>, <code>session_limits_exhausted.requested</code>, <code>session_limits_exhausted.completed</code></td></tr>
+    <tr><td>Model, Auto and Fusion routing</td><td><code>session.model_deselected</code>, <code>session.auto_tier_recommendation</code>, <code>session.auto_tier_switch_failed</code>, <code>session.fusion_route_started</code>, <code>session.fusion_route_failed</code>, <code>session.fusion_resolved</code>, <code>session.fusion_completed</code>, <code>assistant.fusion_phase_started</code>, <code>assistant.fusion_phase_activity</code>, <code>assistant.fusion_phase_completed</code>, <code>assistant.fusion_phase_failed</code>, <code>session.auto_mode_resolved</code></td></tr>
+    <tr><td>MCP</td><td><code>mcp.oauth_completed</code>, <code>mcp.oauth_recovery_completed</code>, <code>mcp.headers_refresh_required</code>, <code>mcp.headers_refresh_completed</code>, <code>session.mcp_servers_loaded</code>, <code>session.mcp_server_tools_loaded</code>, <code>session.mcp_server_removed</code>, <code>session.mcp_server_needs_reconnect</code>, <code>mcp.tools.list_changed</code>, <code>mcp.resources.list_changed</code>, <code>mcp.prompts.list_changed</code>, <code>mcp_app.tool_call_complete</code></td></tr>
+    <tr><td>Extensions and canvases</td><td><code>session.managed_plugin_progress</code>, <code>session.extensions_loaded</code>, <code>session.canvas.registry_changed</code>, <code>session.canvas.closed</code>, <code>session.canvas.unavailable</code>, <code>session.canvas.recorded</code>, <code>session.canvas.removed</code>, <code>session.extensions.attachments_pushed</code></td></tr>
+    <tr><td>Usage and history size (see <a href="#telemetry">Telemetry</a>)</td><td><code>session.compaction_summarized</code>, <code>session.completion_receipt</code></td></tr>
+    <tr><td>Schedules and Autopilot</td><td><code>session.autopilot_stopped</code>, <code>session.schedule_created</code>, <code>session.schedule_cancelled</code>, <code>session.schedule_rearmed</code>, <code>session.autopilot_objective_changed</code>, <code>session.session_limits_changed</code></td></tr>
+    <tr><td>Managed settings</td><td><code>session.managed_settings_resolved</code>, <code>session.managed_settings_enforced</code></td></tr>
+    <tr><td>IDE</td><td><code>ide.connection_changed</code>, <code>ide.selection_changed</code>, <code>ide.add_file_reference</code>, <code>ide.elicitation_complete</code></td></tr>
+    <tr><td>Other session events</td><td><code>session.journal_link</code>, <code>session.remote_steerable_changed</code>, <code>session.info</code>, <code>session.indexed_search</code>, <code>session.feedback_nudge</code>, <code>session.mode_notice_delivered</code>, <code>session.workspace_file_changed</code>, <code>session.handoff</code>, <code>session.sensitivity_label_observation</code>, <code>session.context_cleared</code>, <code>session.binary_asset</code>, <code>session.custom_notification</code>, <code>commands.changed</code></td></tr>
+  </table></div>
 
   <h3>Wait for the end of the work</h3>
   <div class="codewrap"><pre><code>const done = new Promise((resolve) =&gt; session.on("session.idle", resolve));
@@ -1076,7 +1140,7 @@ await done;</code></pre></div>
   </table></div>
 
   <h3>Hook functions — <code>hooks.handlers</code></h3>
-  <p>All hooks are optional. Each hook gets <code>(input, { sessionId })</code>. Each input also has <code>sessionId</code>, <code>timestamp</code> and <code>workingDirectory</code>. Return nothing to change nothing.</p>
+  <p>All hooks are optional. Each hook gets <code>(input, { sessionId })</code>. Each input also has <code>sessionId</code>, <code>timestamp</code> and <code>workingDirectory</code>. In a sub-agent, inputs can also have <code>agentId</code>, <code>agentType</code> and <code>parentAgentId</code>. <code>traceparent</code> and <code>tracestate</code> give the trace context, when the runtime has it. Return nothing to change nothing.</p>
   <div class="tw"><table>
     <tr><th>Hook</th><th>When it runs</th><th>Input</th><th>What you can return</th></tr>
     <tr><td><code>onPreToolUse</code></td><td>Before a tool runs.</td><td><code>toolName</code>, <code>toolArgs</code>, <code>toolCallId?</code></td><td><code>permissionDecision</code> (<code>"allow" | "deny" | "ask"</code>), <code>permissionDecisionReason</code>, <code>modifiedArgs</code>, <code>additionalContext</code>, <code>suppressOutput</code></td></tr>
@@ -1234,7 +1298,7 @@ systemMessage: { mode: "replace", content: "You are a helpful assistant." }</cod
     <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
     <tr><td><code>mcp.servers</code></td><td><code>Record&lt;string, MCPServerConfig&gt;</code></td><td><span class="b o">Optional</span></td><td>Your MCP servers. The key is the server name.</td></tr>
     <tr><td><code>mcp.disabledServers</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Server names to turn off.</td></tr>
-    <tr><td><code>mcp.onAuthRequest</code></td><td><code>(request, { sessionId }) =&gt; result</code></td><td><span class="b o">Optional</span></td><td>Gives OAuth tokens to servers that need sign-in. Return <code>{ kind: "token", accessToken, tokenType?, expiresIn? }</code>, <code>{ kind: "cancelled" }</code> or <code>{ kind: "runtimeRefresh" }</code>.</td></tr>
+    <tr><td><code>mcp.onAuthRequest</code></td><td><code>(request, { sessionId }) =&gt; result</code></td><td><span class="b o">Optional</span></td><td>Gives OAuth tokens to servers that need sign-in. The request has <code>requestId</code>, <code>serverName</code>, <code>serverUrl</code>, <code>reason</code> (<code>"initial"</code>, <code>"refresh"</code>, <code>"reauth"</code> or <code>"upscope"</code>), <code>runtimeRefreshSupported?</code>, <code>wwwAuthenticateParams?</code>, <code>resourceMetadata?</code> and <code>staticClientConfig?</code>. Return <code>{ kind: "token", accessToken, tokenType?, expiresIn? }</code>, <code>{ kind: "cancelled" }</code> or <code>{ kind: "runtimeRefresh" }</code>.</td></tr>
     <tr><td><code>mcp.oauthTokenStorage</code></td><td><code>"persistent" | "in-memory"</code></td><td><span class="b o">Optional</span></td><td>Where to keep OAuth tokens. Default: <code>"in-memory"</code>.</td></tr>
     <tr><td><code>mcp.authClientIdMetadataUrl</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A URL that identifies your app for MCP sign-in.</td></tr>
     <tr><td><code>mcp.enableApps</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Turns on MCP Apps (user interface from servers). Use only if your app can show it. Default: <code>false</code>.</td></tr>
@@ -1384,34 +1448,1249 @@ systemMessage: { mode: "replace", content: "You are a helpful assistant." }</cod
     <tr><td><code>canvases.requestRenderer</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Gives the model the canvas tools. Use only if your app can show canvases. Default: off.</td></tr>
     <tr><td><code>canvases.provider</code></td><td><code>{ id, name? }</code></td><td><span class="b o">Optional</span></td><td>A stable ID for your canvas provider.</td></tr>
     <tr><td><code>extensions.enabled</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Turns on extension tools. Default: off.</td></tr>
-    <tr><td><code>extensions.sdkPath</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A different SDK folder for extension processes.</td></tr>
+    <tr><td><code>extensions.sdkPath</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The SDK folder for extension processes. It must contain <code>index.js</code> and <code>extension.js</code>, for example <code>node_modules/@microsoft/copilot-sdk/dist</code>. An SDK host that loads extensions must set it. See <a href="#extensions">Write an extension</a>.</td></tr>
     <tr><td><code>extensions.identity</code></td><td><code>{ source, name }</code></td><td><span class="b o">Optional</span></td><td>A stable ID for this extension connection.</td></tr>
   </table></div>
+</section>
+
+<!-- ============ WORKFLOWS ============ -->
+<section id="workflows">
+  <h2><svg><use href="#i-list"/></svg>Workflows <span class="b x">Exp.</span></h2>
+  <p class="lede">A workflow is a script that runs many sub-agents and durable steps for you. An extension defines it, and a session runs it. The runtime saves each step, so you can pause a run and resume it later. The whole API is experimental.</p>
+
+  <h3>When to use a workflow</h3>
+  <ul>
+    <li>The work has many items, for example one review for each changed file.</li>
+    <li>The work has stages, and each stage needs sub-agents.</li>
+    <li>You want limits on sub-agents, time or AI Credits.</li>
+    <li>A run must survive a pause, a crash or a limit, and continue later with the same run ID.</li>
+  </ul>
+  <p>For one prompt and one answer, use a normal session message. A workflow adds no value there.</p>
+
+  <h3>Example — define, register and run a workflow</h3>
+  <div class="codewrap"><pre><code>// In the extension
+import { defineWorkflow, joinSession } from "@microsoft/copilot-sdk/extension";
+
+const reviewChanged = defineWorkflow({
+    meta: {
+        name: "review-changed",
+        description:
+            "Review changed files and verify the findings. " +
+            "args: { files: string[] } — the paths to review.",
+        phases: [{ title: "Review" }, { title: "Verify" }],
+        argsSchema: {
+            type: "object",
+            required: ["files"],
+            properties: {
+                files: { type: "array", items: { type: "string" } },
+            },
+        },
+    },
+    run: async (ctx) =&gt; {
+        ctx.phase("Review");
+        const reviews = await ctx.parallel(
+            ctx.args.files.map(
+                (file) =&gt; () =&gt; ctx.agent(`Review ${file}`, { label: `Review ${file}` })
+            )
+        );
+
+        ctx.phase("Verify");
+        const report = await ctx.step("report", () =&gt; ({ reviews }));
+        ctx.log(`Completed workflow run ${ctx.runId}`);
+        return report;
+    },
+});
+
+const session = await joinSession({ workflows: [reviewChanged] });
+
+// Run it by name and wait for the attempt to settle
+const run = await session.workflow.run("review-changed", {
+    args: { files: ["src/a.ts"] },
+    limits: { maxAiCredits: 20 },
+    notifyOnComplete: true,
+    logPhaseNames: true,
+});
+
+if (run.status === "completed") {
+    console.log(run.result);
+} else {
+    console.error(`run ${run.runId} ended as ${run.status}`, run.failure ?? run.error);
+}</code></pre></div>
+  <div class="note"><strong>Set the credit limit high enough</strong>Each sub-agent uses several AI Credits. In a test (CLI 1.0.118), one review sub-agent used about 6. With <code>maxAiCredits: 3</code>, the run ended with status <code>error</code> and <code>failure: { type: "workflow_limit_reached", kind: "maxAiCredits", value: 3, suggestedValue: 4 }</code>. You can resume that run with a higher limit.</div>
+  <div class="note"><strong>Where the names come from</strong><code>defineWorkflow</code>, <code>WorkflowResumeError</code>, <code>isWorkflowRunTerminal</code> and <code>WORKFLOW_AGENT_OPTION_KEYS</code> are exported from <code>@microsoft/copilot-sdk</code> and from <code>@microsoft/copilot-sdk/extension</code>. Register handles with the <code>workflows</code> option of <code>joinSession</code>.</div>
+
+  <!-- ---------- Definition ---------- -->
+  <h3>The definition — <code>defineWorkflow(definition)</code></h3>
+  <p><code>defineWorkflow&lt;TArgs, TResult&gt;(definition)</code> returns an opaque <code>WorkflowHandle</code>. The handle has a read-only <code>meta</code>. The SDK deep-freezes the definition.</p>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>meta</code></td><td><code>WorkflowMeta</code></td><td><span class="b r">Required</span></td><td>Name, description, phases, argument shape and limits (see the next table).</td></tr>
+    <tr><td><code>agents</code></td><td><code>Record&lt;string, CustomAgentConfig&gt;</code></td><td><span class="b o">Optional</span></td><td>Custom agents that only this workflow owns. Each key becomes an opaque reference on <code>ctx.agents</code>. They never enter the session's agent catalog.</td></tr>
+    <tr><td><code>run</code></td><td><code>(ctx: WorkflowContext&lt;TArgs&gt;) =&gt; Promise&lt;TResult&gt;</code></td><td><span class="b r">Required</span></td><td>The workflow body. Return a JSON value (object, array, string, number, boolean, <code>null</code>) or <code>undefined</code> for no result. Other values are rejected.</td></tr>
+  </table></div>
+
+  <h3>Metadata — <code>WorkflowMeta</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>The stable name. Callers run the workflow by this name.</td></tr>
+    <tr><td><code>description</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>Text for people. Without <code>argsSchema</code>, describe the expected arguments here.</td></tr>
+    <tr><td><code>phases</code></td><td><code>Array&lt;{ title: string; detail?: string }&gt;</code></td><td><span class="b r">Required</span></td><td>The progress phases that the workflow can report. Use the same titles in <code>ctx.phase(...)</code>.</td></tr>
+    <tr><td><code>argsSchema</code></td><td><code>WorkflowJsonSchema</code></td><td><span class="b o">Optional</span></td><td>The shape of <code>ctx.args</code>. The runtime checks the schema when the workflow is registered. A schema outside the supported subset is rejected.</td></tr>
+    <tr><td><code>limits</code></td><td><code>WorkflowLimits</code></td><td><span class="b o">Optional</span></td><td>Resource ceilings shown before the run (see <code>WorkflowLimits</code> below).</td></tr>
+  </table></div>
+  <div class="warn"><strong>The schema is a subset, not a validator</strong><code>WorkflowJsonSchema</code> honors only <code>type</code>, <code>required</code>, <code>enum</code>, <code>const</code>, nested <code>properties</code> and <code>items</code>, and <code>anyOf</code>/<code>oneOf</code>/<code>allOf</code>. <code>oneOf</code> works like <code>anyOf</code>. <code>pattern</code>, <code>minLength</code>, <code>maxLength</code>, <code>format</code>, <code>minimum</code>, <code>maximum</code> and <code>additionalProperties</code> are ignored. Also, <code>session.workflow.run(...)</code> does not check its <code>args</code> against <code>argsSchema</code>. Check <code>ctx.args</code> in the body.</div>
+
+  <!-- ---------- Context ---------- -->
+  <h3>The context — <code>WorkflowContext</code></h3>
+  <p>The runtime passes this object to <code>run</code>.</p>
+  <div class="tw"><table class="free">
+    <tr><th>Member</th><th>Signature</th><th>What it does</th></tr>
+    <tr><td colspan="3">Data</td></tr>
+    <tr><td><code>runId</code></td><td><code>readonly string</code></td><td>The ID of the run. A resumed run keeps the same ID.</td></tr>
+    <tr><td><code>args</code></td><td><code>TArgs</code></td><td>The caller's input, unchanged. If the caller gives no <code>args</code>, the value is <code>{}</code>.</td></tr>
+    <tr><td><code>agents</code></td><td><code>Readonly&lt;Record&lt;string, WorkflowAgentReference&gt;&gt;</code></td><td>Opaque references to the agents in <code>definition.agents</code>. Pass one as <code>options.agent</code>. Other workflows reject them.</td></tr>
+    <tr><td><code>session</code></td><td><code>CopilotSession</code></td><td>The session from <code>joinSession</code>. It refuses calls that start, resume or pause a workflow run.</td></tr>
+    <tr><td><code>signal</code></td><td><code>AbortSignal</code></td><td>Cancellation signal for the run. Pass it to your own work and subprocesses.</td></tr>
+    <tr><td colspan="3">Work</td></tr>
+    <tr><td><code>agent</code></td><td><code>(prompt: string, options?: WorkflowAgentOptions) =&gt; Promise&lt;unknown&gt;</code></td><td>Starts one sub-agent and waits for it. Returns the final text, or the parsed JSON when you give <code>schema</code>. An ordinary failure returns <code>null</code>.</td></tr>
+    <tr><td><code>step</code></td><td><code>(key: string, producer: () =&gt; Promise&lt;JsonValue&gt; | JsonValue, options?: WorkflowStepOptions) =&gt; Promise&lt;JsonValue&gt;</code></td><td>Saves the producer's result under <code>key</code>. On resume, the runtime returns the saved value and does not call the producer.</td></tr>
+    <tr><td><code>parallel</code></td><td><code>&lt;T&gt;(thunks: Array&lt;() =&gt; Promise&lt;T&gt; | T&gt;) =&gt; Promise&lt;Array&lt;T | null&gt;&gt;</code></td><td>Runs all thunks at the same time and waits for all. A thunk that throws becomes <code>null</code>. At most 4096 items.</td></tr>
+    <tr><td><code>pipeline</code></td><td><code>(items: unknown[], ...stages: WorkflowPipelineStage[]) =&gt; Promise&lt;unknown[]&gt;</code></td><td>Sends each item through all stages. Items do not wait for each other between stages. A stage is called as <code>(previous, item, index)</code>. A stage that throws sets that item to <code>null</code>. At most 4096 items.</td></tr>
+    <tr><td><code>pause</code></td><td><code>(key: string) =&gt; Promise&lt;void&gt;</code></td><td>A one-time checkpoint. The first time, the run pauses and the body ends with <code>AbortError</code>. On resume, the call returns and the body continues.</td></tr>
+    <tr><td colspan="3">Progress</td></tr>
+    <tr><td><code>phase</code></td><td><code>(title: string) =&gt; void</code></td><td>Starts a named progress phase. There is one phase for the whole run.</td></tr>
+    <tr><td><code>log</code></td><td><code>(message: string) =&gt; void</code></td><td>Adds a progress line.</td></tr>
+    <tr><td colspan="3">Not supported</td></tr>
+    <tr><td><code>workflow</code></td><td><code>(name: string, args?: JsonValue) =&gt; Promise&lt;JsonValue | void&gt;</code></td><td>Always rejects. Nested workflows are not supported.</td></tr>
+  </table></div>
+  <div class="warn"><strong>Some failures still throw</strong>In <code>agent</code>, <code>parallel</code> and <code>pipeline</code>, cancellation and hard runtime failures (<code>ResponseError</code>, <code>ConnectionError</code>, a reached limit, a durable-state failure) reject the call. They do not become <code>null</code>. Handle them at run level.</div>
+  <div class="note"><strong>Tips for the body</strong>Guard every <code>ctx.agent</code> result before you use it. Filter with <code>v =&gt; v !== null</code>, not <code>Boolean</code>, because <code>Boolean</code> also drops <code>false</code>, <code>0</code> and <code>""</code>. Call <code>ctx.phase</code> only between stages, not inside <code>parallel</code> or <code>pipeline</code>. Call <code>ctx.pause</code> only from the main flow. Prefer <code>pipeline</code> for work with many stages. Use a <code>parallel</code> barrier only when a stage needs all earlier results at once.</div>
+
+  <h3>Durable steps — <code>WorkflowStepOptions</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>volatile</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Skips the journal. The producer runs every time.</td></tr>
+  </table></div>
+  <p>The key is the only identity of a step. The producer body and its inputs are not part of it. If the meaning of a step changes, change the key (for example <code>"scan-v2"</code>). A saved producer must return a JSON value. A producer can run more than once after a crash, so keep side effects idempotent.</p>
+  <div class="codewrap"><pre><code>await ctx.step("prepare", prepareInput);
+await ctx.pause("review-ready");          // the first attempt pauses here
+await ctx.agent("Review the prepared input");</code></pre></div>
+
+  <h3>Sub-agent options — <code>WorkflowAgentOptions</code></h3>
+  <p><code>WORKFLOW_AGENT_OPTION_KEYS</code> lists the accepted keys: <code>["label", "schema", "model", "reasoningEffort", "contextTier", "agent", "timeoutSeconds"]</code>.</p>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>label</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A name for this call. It is part of the call's identity (see the warning below).</td></tr>
+    <tr><td><code>schema</code></td><td><code>WorkflowJsonSchema</code></td><td><span class="b o">Optional</span></td><td>Asks for JSON output in this shape. If the output does not parse or match, the runtime sends up to two correction turns to the same sub-agent. Then the call returns <code>null</code>.</td></tr>
+    <tr><td><code>model</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The model for this sub-agent.</td></tr>
+    <tr><td><code>reasoningEffort</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The reasoning effort for this sub-agent.</td></tr>
+    <tr><td><code>contextTier</code></td><td><code>ContextTier</code></td><td><span class="b o">Optional</span></td><td>The context tier for this sub-agent.</td></tr>
+    <tr><td><code>agent</code></td><td><code>string | WorkflowAgentReference</code></td><td><span class="b o">Optional</span></td><td>A catalog agent name, or a reference from <code>ctx.agents</code>.</td></tr>
+    <tr><td><code>timeoutSeconds</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>A deadline for this call: queue, preparation, run and correction turns. Finite, positive, at most <code>2_147_483.647</code>. On expiry, only this agent stops, and the call rejects with <code>data.code: "workflow_agent_timeout"</code>. The deadline is soft.</td></tr>
+  </table></div>
+  <div class="warn"><strong>Same call, same sub-agent</strong>The runtime saves each call by its prompt and options, including <code>label</code>. Two calls with the same prompt and options share one sub-agent and one result, even at the same time. To start N separate sub-agents, give each one a unique <code>label</code> or a different prompt.</div>
+  <div class="codewrap"><pre><code>// Five independent sub-agents
+await ctx.parallel(
+    [1, 2, 3, 4, 5].map((i) =&gt; () =&gt; ctx.agent("Find a bug", { label: `finder:${i}` }))
+);</code></pre></div>
+
+  <!-- ---------- Limits ---------- -->
+  <h3>Limits — <code>WorkflowLimits</code></h3>
+  <p>Declare limits in <code>meta.limits</code>. Each limit is optional and must be positive. A missing limit means no limit. A missing <code>maxConcurrentSubagents</code> uses <code>maxTotalSubagents</code>.</p>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>maxConcurrentSubagents</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>The most sub-agents at the same time. Extra sub-agents wait in a queue. The run does not fail.</td></tr>
+    <tr><td><code>maxTotalSubagents</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>The most sub-agents in total. One more ends the attempt with failure kind <code>maxTotalSubagents</code>.</td></tr>
+    <tr><td><code>maxAiCredits</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>The AI Credit budget for all workflow sub-agents and their children. The limit is soft: spend is counted after it happens, so a run can end above it. If accounting fails, the run stops.</td></tr>
+    <tr><td><code>timeoutSeconds</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>The most active time, in seconds, over all attempts. It counts the body, subprocess waits, queue waits and sleeps. Time between attempts does not count. Finite, at most <code>2_147_483.647</code>. The limit is soft.</td></tr>
+  </table></div>
+  <p>When a run reaches <code>maxTotalSubagents</code>, <code>maxAiCredits</code> or <code>timeoutSeconds</code>, its status is <code>error</code> and <code>failure.type</code> is <code>"workflow_limit_reached"</code>. The run keeps its ID, arguments, journal and accounting. Resume it with a higher limit. Resources used before still count.</p>
+  <div class="note"><strong>Do not guess a limit</strong>Set a limit only when you know the cost, or when the user asks for one. A guessed limit stops a healthy run after it has already spent credits.</div>
+
+  <!-- ---------- Session API ---------- -->
+  <h3>Run and watch — <code>session.workflow</code></h3>
+  <p>Each session has a <code>workflow</code> property of type <code>SessionWorkflowApi</code>. <code>start</code> and <code>run</code> take a registered name or a <code>WorkflowHandle</code>.</p>
+  <div class="tw"><table class="free">
+    <tr><th>Method</th><th>Returns</th><th>What it does</th></tr>
+    <tr><td><code>start(nameOrHandle, options?: WorkflowRunOptions)</code></td><td><code>Promise&lt;WorkflowRunResult&gt;</code></td><td>Starts a run and returns when the runtime admits it. It does not wait for the end. Admission is not success.</td></tr>
+    <tr><td><code>run(nameOrHandle, options?: WorkflowRunOptions)</code></td><td><code>Promise&lt;WorkflowRunResult&gt;</code></td><td>Starts a run and waits until the current attempt settles. Returns the envelope for every outcome.</td></tr>
+    <tr><td><code>resume(runId, options?: WorkflowResumeOptions)</code></td><td><code>Promise&lt;WorkflowRunResult&gt;</code></td><td>Starts a new attempt from the saved name, arguments, journal and accounting. Waits like <code>run</code>. Throws <code>WorkflowResumeError</code> before execution on a known failure.</td></tr>
+    <tr><td><code>getRun(runId)</code></td><td><code>Promise&lt;WorkflowRunResult&gt;</code></td><td>Reads the latest saved envelope.</td></tr>
+    <tr><td><code>waitForRun(runId, options?: { signal?: AbortSignal })</code></td><td><code>Promise&lt;WorkflowRunResult&gt;</code></td><td>Waits until the current attempt is <code>completed</code>, <code>error</code>, <code>halted</code>, <code>paused</code> or <code>cancelled</code>. Returns at once if it already is. An abort stops the wait, not the run.</td></tr>
+    <tr><td><code>listRuns()</code></td><td><code>Promise&lt;WorkflowRunSummary[]&gt;</code></td><td>The newest page of this session's runs, as an array only.</td></tr>
+    <tr><td><code>listRuns(options: { afterSeq?, beforeSeq?, limit? })</code></td><td><code>Promise&lt;WorkflowRunsPage&gt;</code></td><td>One page of runs, with <code>runs</code>, <code>oldestSeq</code>, <code>newestSeq</code>, <code>hasMoreNewer</code> and <code>omittedOlder</code>. <code>limit</code>: default 200, at most 500.</td></tr>
+    <tr><td><code>getRunDetail(runId)</code></td><td><code>Promise&lt;WorkflowRunDetail&gt;</code></td><td>Phases, direct agent summaries and the latest progress lines. Agent summaries can include <code>consumedNanoAiu</code>. Prompts are never included.</td></tr>
+    <tr><td><code>getRunProgress(runId, options?: { phaseId?, afterSeq?, beforeSeq?, limit? })</code></td><td><code>Promise&lt;WorkflowProgressPage&gt;</code></td><td>One page of progress lines: <code>records</code>, <code>oldestSeq</code>, <code>newestSeq</code>, <code>hasMoreOlder</code>, <code>hasMoreNewer</code>, <code>revision</code>. With no cursor, it reads the latest lines.</td></tr>
+    <tr><td><code>pause(runId)</code></td><td><code>Promise&lt;WorkflowRunResult&gt;</code></td><td>Pauses a running attempt. Returns the <code>paused</code> envelope.</td></tr>
+    <tr><td><code>cancel(runId)</code></td><td><code>Promise&lt;WorkflowRunResult&gt;</code></td><td>Cancels a run. Returns the terminal envelope.</td></tr>
+  </table></div>
+  <p>Paging calls take one cursor at most. <code>afterSeq</code> pages forward and <code>beforeSeq</code> pages back. Both are exclusive. A request with both fails with <code>-32602</code> and <code>data.code</code> <code>"workflow_runs_invalid_cursor"</code> or <code>"workflow_progress_invalid_cursor"</code>.</p>
+  <div class="codewrap"><pre><code>// Start now, wait later, give up after 30 seconds
+const admitted = await session.workflow.start("review-changed", {
+    args: { files: ["src/a.ts"] },
+    notifyOnComplete: false,
+});
+
+const controller = new AbortController();
+setTimeout(() =&gt; controller.abort(), 30_000);
+const settled = await session.workflow.waitForRun(admitted.runId, { signal: controller.signal });
+
+if (settled.status === "paused") {
+    await session.workflow.resume(settled.runId, { limits: { maxAiCredits: 6 } });
+}</code></pre></div>
+
+  <h3>Run options — <code>WorkflowRunOptions</code> and <code>WorkflowResumeOptions</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>args</code></td><td><code>TArgs</code> (JSON)</td><td><span class="b o">Optional</span></td><td>The input that becomes <code>ctx.args</code>. Only in <code>WorkflowRunOptions</code>. A resume reuses the saved arguments.</td></tr>
+    <tr><td><code>limits</code></td><td><code>WorkflowLimitOverrides</code></td><td><span class="b o">Optional</span></td><td>Limits for this call. A missing field keeps the current limit. A number replaces it. <code>null</code> removes the limit.</td></tr>
+    <tr><td><code>notifyOnComplete</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Tells the starting session when the workflow ends. Use <code>true</code> when an agent starts the run. Use <code>false</code> when your code waits for the result.</td></tr>
+    <tr><td><code>logPhaseNames</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Writes the phase names to the session transcript.</td></tr>
+  </table></div>
+
+  <h3>The envelope — <code>WorkflowRunResult</code></h3>
+  <div class="tw"><table class="free">
+    <tr><th>Field</th><th>Type</th><th>What it tells you</th></tr>
+    <tr><td><code>runId</code></td><td><code>string</code></td><td>The run ID.</td></tr>
+    <tr><td><code>attempt</code></td><td><code>number</code></td><td>The attempt number, from 1. Missing before the first attempt and from older runtimes.</td></tr>
+    <tr><td><code>status</code></td><td><code>WorkflowRunStatus</code></td><td><code>"pending"</code>, <code>"running"</code>, <code>"completed"</code>, <code>"halted"</code>, <code>"paused"</code>, <code>"cancelled"</code> or <code>"error"</code>.</td></tr>
+    <tr><td><code>result</code></td><td><code>JsonValue</code></td><td>The return value of the body. Read it only when <code>status</code> is <code>"completed"</code>.</td></tr>
+    <tr><td><code>error</code></td><td><code>string</code></td><td>The error message of an errored run.</td></tr>
+    <tr><td><code>failure</code></td><td><code>WorkflowRunFailure</code></td><td>Typed details for a halted or errored run. <code>type</code> is <code>"workflow_limit_reached"</code> (with <code>kind</code>, <code>value</code>, <code>suggestedValue?</code>), <code>"workflow_resume_declined"</code>, <code>"workflow_durable_failure"</code>, <code>"workflow_accounting_incomplete"</code> or <code>"workflow_provider_disconnected"</code>.</td></tr>
+    <tr><td><code>reason</code></td><td><code>string</code></td><td>Why the run halted or was cancelled.</td></tr>
+    <tr><td><code>snapshot</code></td><td><code>JsonValue</code></td><td>Part of the journal and progress, for a halted, cancelled or errored run.</td></tr>
+    <tr><td><code>pauseInfo</code></td><td><code>WorkflowPauseInfo</code></td><td>Who paused the attempt.</td></tr>
+  </table></div>
+  <p><code>isWorkflowRunTerminal(status)</code> returns <code>true</code> when the current attempt has settled. Use it when you write your own wait loop. A <code>paused</code> run is settled for this attempt, but you can resume it under the same run ID. If the runtime that owns a run disappears, the next read marks the run <code>halted</code>. You can resume it.</p>
+  <div class="note"><strong>No permission prompt from the SDK</strong><code>start</code>, <code>run</code> and <code>resume</code> from the SDK do not ask for permission. They have no "declined" outcome. Errors before a run exists (an unknown workflow, too many active runs) still reject. Without eligible credentials, execution calls fail with <code>-32601</code> and <code>data.code: "dynamic_workflows_unavailable"</code>. Read calls still work.</div>
+
+  <h3>Resume errors — <code>WorkflowResumeError</code></h3>
+  <p><code>resume</code> throws <code>WorkflowResumeError</code> when it cannot start the attempt. Read <code>error.code</code>.</p>
+  <div class="tw"><table class="free">
+    <tr><th>Code</th><th>Meaning</th></tr>
+    <tr><td><code>"not_found"</code></td><td>No run has this ID.</td></tr>
+    <tr><td><code>"non_resumable"</code>, <code>"workflow_run_not_resumable"</code></td><td>The run cannot be resumed.</td></tr>
+    <tr><td><code>"already_active"</code>, <code>"workflow_already_running"</code></td><td>The run is already running.</td></tr>
+    <tr><td><code>"workflow_limits_invalid"</code></td><td>The limit overrides are not valid.</td></tr>
+    <tr><td><code>"workflow_session_disposed"</code></td><td>The session is closed.</td></tr>
+    <tr><td><code>"workflow_storage_unavailable"</code></td><td>Workflow storage is not available. It needs SQLite support from the session file system.</td></tr>
+    <tr><td><code>"workflow_storage_corrupt"</code></td><td>Workflow storage is damaged.</td></tr>
+    <tr><td><code>"workflow_role_definition_mismatch"</code></td><td>The type lists this code. The docs do not describe it.</td></tr>
+  </table></div>
+  <div class="codewrap"><pre><code>import { WorkflowResumeError } from "@microsoft/copilot-sdk";
+
+try {
+    await session.workflow.resume(runId);
+} catch (err) {
+    if (err instanceof WorkflowResumeError &amp;&amp; err.code === "already_active") {
+        await session.workflow.waitForRun(runId);
+    } else {
+        throw err;
+    }
+}</code></pre></div>
+
+  <!-- ---------- Events ---------- -->
+  <h3>Workflow events <span class="b x">Exp.</span></h3>
+  <p>All three events are ephemeral. The runtime does not write them to the session log on disk.</p>
+  <div class="tw"><table class="free">
+    <tr><th>Event</th><th>When it comes</th><th>Useful data</th></tr>
+    <tr><td><code>workflow.run_started</code></td><td>An attempt starts to run.</td><td><code>runId</code>, <code>workflowName</code>, <code>attempt</code> (a resume adds one)</td></tr>
+    <tr><td><code>workflow.run_updated</code></td><td>Something in the run changed: lifecycle, accounting, phase, agent or progress.</td><td><code>runId</code>, <code>revision</code> (only goes up). This is only a signal. Read the run again when the revision is newer.</td></tr>
+    <tr><td><code>workflow.run_settled</code></td><td>The run reached a terminal status.</td><td><code>runId</code>, <code>status</code> (<code>completed</code>, <code>halted</code>, <code>paused</code>, <code>cancelled</code>, <code>error</code>), <code>failureType?</code>, <code>consumedNanoAiu</code>, <code>consumedSubagents</code>, <code>elapsedMs</code> (all attempts)</td></tr>
+  </table></div>
+  <div class="codewrap"><pre><code>session.on("workflow.run_settled", ({ data }) =&gt; {
+    console.log(`${data.runId}: ${data.status}, ` +
+                `${data.consumedSubagents} sub-agents, ` +
+                `${data.consumedNanoAiu / 1e9} AI Credits, ${data.elapsedMs} ms`);
+});</code></pre></div>
+
+  <!-- ---------- Permission ---------- -->
+  <h3>Permission request — <code>kind: "workflow"</code></h3>
+  <p>When an agent runs or writes a workflow, your permission handler gets a request with <code>kind: "workflow"</code>. Runs from <code>session.workflow</code> do not send it.</p>
+  <div class="tw"><table class="free">
+    <tr><th>Field</th><th>Type</th><th>What it tells you</th></tr>
+    <tr><td><code>operation</code></td><td><code>"run" | "author"</code></td><td><code>"run"</code>: run a registered workflow, which spends sub-agents, time and AI Credits. <code>"author"</code>: write JavaScript into a session extension and load it.</td></tr>
+    <tr><td><code>name</code>, <code>description</code></td><td><code>string</code></td><td>The workflow's name and description.</td></tr>
+    <tr><td><code>phases</code></td><td><code>{ title, detail? }[]</code></td><td>The declared phases.</td></tr>
+    <tr><td><code>maxAiCredits</code>, <code>maxConcurrentSubagents</code>, <code>maxTotalSubagents</code>, <code>timeoutSeconds</code></td><td><code>number</code></td><td>The effective limits. A missing field means no limit.</td></tr>
+    <tr><td><code>declaredMaxAiCredits</code>, <code>declaredMaxConcurrentSubagents</code>, <code>declaredMaxTotalSubagents</code>, <code>declaredTimeoutSeconds</code></td><td><code>number</code></td><td>The limits in <code>meta.limits</code>, before caller overrides.</td></tr>
+    <tr><td><code>approvalKey</code></td><td><code>string</code></td><td>The key for scoped workflow approvals.</td></tr>
+    <tr><td><code>canPersistApproval</code></td><td><code>boolean</code></td><td>Whether you can approve this workflow for later too.</td></tr>
+    <tr><td><code>managedApprovalRequired</code></td><td><code>boolean</code></td><td>Managed policy needs a person to answer. Do not approve it automatically.</td></tr>
+    <tr><td><code>toolCallId</code></td><td><code>string</code></td><td>The tool call that caused the request.</td></tr>
+  </table></div>
+  <p>A session approval for workflows has <code>kind: "workflow"</code> and an optional <code>approvalKey</code> (an operation name or a canonical approval key).</p>
+  <div class="codewrap"><pre><code>onRequest: (request) =&gt; {
+    if (request.kind === "workflow") {
+        if (request.managedApprovalRequired === true) return { kind: "no-result" };
+        if (request.operation === "author") return { kind: "reject", feedback: "No new workflows." };
+        if (request.maxAiCredits === undefined) return { kind: "reject", feedback: "Set maxAiCredits." };
+        return { kind: "approve-once" };
+    }
+    return { kind: "approve-once" };
+},</code></pre></div>
+  <div class="note"><strong>Observing from agents</strong>Workflow sub-agents are hidden from <code>read_agent</code> and <code>write_agent</code>. Use <code>getRunDetail</code> and <code>getRunProgress</code> instead. A run is visible only in the session that owns it.</div>
+</section>
+
+<!-- ============ EXTENSIONS ============ -->
+<section id="extensions">
+  <h2><svg><use href="#i-plug"/></svg>Write an extension</h2>
+  <p class="lede">An extension adds tools, hooks, canvases and slash commands to the Copilot CLI. Each extension runs as a separate Node.js process. It talks to the CLI over JSON-RPC on stdio. The extension calls <code>joinSession()</code> to attach to the user's current foreground session.</p>
+
+  <h3>How an extension runs</h3>
+  <div class="tw"><table class="free">
+    <tr><th>Step</th><th>What happens</th></tr>
+    <tr><td>Discovery</td><td>The CLI scans <code>.github/extensions/</code> (project) and the user's copilot config extensions directory. It looks for subdirectories that hold an entry file.</td></tr>
+    <tr><td>Launch</td><td>A legacy extension starts at once. An extension with a valid <code>extension.json</code> starts only on first demand (see request-driven activation below). Each extension is a child process. The CLI makes <code>@microsoft/copilot-sdk</code> available to it.</td></tr>
+    <tr><td>Connection</td><td>The extension calls <code>joinSession()</code>. This opens the JSON-RPC connection and attaches to the foreground session.</td></tr>
+    <tr><td>Registration</td><td>The tools and hooks in the options become available to the agent.</td></tr>
+    <tr><td>Lifecycle</td><td>Extensions reload on <code>/clear</code> or when the foreground session changes. They stop when the CLI exits. On macOS and Linux, a stop sends SIGTERM, then SIGKILL after 5 s. Windows stops the process at once.</td></tr>
+  </table></div>
+
+  <h3>File layout</h3>
+  <div class="codewrap"><pre><code>.github/extensions/
+  my-extension/
+    extension.mjs      ← entry point (required)
+    extension.json     ← manifest (optional, for request-driven activation)</code></pre></div>
+  <ul>
+    <li>Name the entry file <code>extension.mjs</code>, <code>extension.cjs</code> or <code>extension.js</code>. If there is more than one, the CLI uses the first in that order.</li>
+    <li>Use <code>.mjs</code> (ES modules). The scaffold makes this form. TypeScript (<code>.ts</code>) is not supported.</li>
+    <li>Each extension has its own subdirectory. The CLI checks only the immediate subdirectories.</li>
+    <li>You do not install <code>@microsoft/copilot-sdk</code>. The CLI resolves the import.</li>
+    <li>A project extension and a user extension with the same name both load. Their IDs are <code>project:&lt;name&gt;</code> and <code>user:&lt;name&gt;</code>.</li>
+  </ul>
+  <div class="note"><strong>Agents can write extensions too</strong>The agent uses the <code>extensions_manage</code> tool: <code>operation: "scaffold"</code> makes the skeleton (add <code>location: "user"</code> for a user extension). <code>extensions_reload({})</code> loads the changes. <code>operation: "list"</code> and <code>"inspect"</code> show if the extension failed.</div>
+
+  <h3>Example — an extension with a tool</h3>
+  <div class="codewrap"><pre><code>// .github/extensions/word-count/extension.mjs
+import { joinSession } from "@microsoft/copilot-sdk/extension";
+
+const session = await joinSession({
+    tools: {
+        definitions: [
+            {
+                name: "count_words",                      // unique across ALL extensions
+                description: "Counts the words in a text.",
+                parameters: {
+                    type: "object",
+                    properties: { text: { type: "string", description: "The text" } },
+                    required: ["text"],
+                },
+                handler: async (args, invocation) =&gt; {
+                    // invocation.sessionId, invocation.toolCallId, invocation.toolName
+                    return `Words: ${args.text.split(/\s+/).filter(Boolean).length}`;
+                },
+            },
+        ],
+    },
+    hooks: {
+        handlers: {
+            onSessionStart: async () =&gt; {
+                await session.log("word-count extension loaded");
+            },
+        },
+    },
+});
+
+session.on("tool.execution_complete", (event) =&gt; {
+    // event.data.success, event.data.result
+});</code></pre></div>
+  <div class="note"><strong>Older examples use flat arrays</strong>The SDK docs often write <code>tools: [ ... ]</code> and <code>hooks: { onPreToolUse, ... }</code>. The SDK still accepts these forms and moves them to <code>tools.definitions</code> and <code>hooks.handlers</code>.</div>
+  <div class="warn"><strong>stdout is reserved for JSON-RPC</strong>Do not use <code>console.log()</code>. It breaks the protocol. Use <code>session.log()</code> to show messages to the user.</div>
+
+  <h3>Join options — <code>joinSession(config?: JoinSessionOptions)</code></h3>
+  <p><code>JoinSessionOptions</code> is <code>ResumeSessionOptions</code> with some fields removed, plus two new fields. <code>joinSession</code> throws an error if the <code>SESSION_ID</code> environment variable is not set. This means it works only in a child process of the Copilot CLI.</p>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>tools</code>, <code>hooks</code>, <code>canvases</code>, <code>skills</code>, <code>permissions</code>, …</td><td>as in <a href="#sessions">sessions</a></td><td><span class="b o">Optional</span></td><td>The same session options as for resume, except the ones in the next table.</td></tr>
+    <tr><td><code>requestedEnvironmentVariables</code></td><td><code>string[]</code></td><td><span class="b o">Optional</span></td><td>Names of sensitive environment variables that the extension needs, for example <code>"GITHUB_TOKEN"</code>. An empty list is the same as no list.</td></tr>
+    <tr><td><code>workflows</code></td><td><code>WorkflowHandle[]</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Workflow handles to register when the extension joins. Part of Dynamic Workflows.</td></tr>
+    <tr><td><code>suppressResumeEvent</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Default for extensions: <code>true</code>. The join does not emit a <code>session.resume</code> event.</td></tr>
+    <tr><td><code>permissions.onRequest</code></td><td><code>PermissionHandler</code></td><td><span class="b o">Optional</span></td><td>If you do not set it, the SDK uses <code>defaultJoinSessionPermissionHandler</code>. This handler returns <code>{ kind: "no-result" }</code>, so the extension does not answer.</td></tr>
+  </table></div>
+
+  <h3>Load extensions from your own app</h3>
+  <p>The Copilot CLI loads extensions by itself. When your app is the host, you must set three things. Without them, <code>createSession</code> fails.</p>
+  <div class="codewrap"><pre><code>import path from "node:path";
+import { CopilotClient, approveAll } from "@microsoft/copilot-sdk";
+
+const client = new CopilotClient({
+    mode: "coding-agent",
+    extensions: {
+        // 1. Tell the runtime how to start each extension.
+        launchProvider: {
+            resolve: async ({ modulePath }) =&gt; ({
+                launch: { executable: process.execPath, args: [modulePath], env: {} },
+            }),
+        },
+    },
+});
+
+const session = await client.createSession({
+    workingDirectory: "/path/to/project",           // has .github/extensions/
+    extensions: {
+        enabled: true,                               // 2. Turn extensions on (a session option).
+        sdkPath: path.resolve("node_modules/@microsoft/copilot-sdk/dist"), // 3. The SDK for extensions.
+    },
+    extensionSources: { project: true, user: false, plugins: false },
+    permissions: { onRequest: approveAll },           // answers the extension-launch requests
+});</code></pre></div>
+  <div class="tw"><table class="free">
+    <tr><th>Error from <code>createSession</code></th><th>Fix</th></tr>
+    <tr><td><code>extensions.sdkPath is required when standalone extensions are requested</code></td><td>Set <code>extensions.sdkPath</code> to a folder with <code>index.js</code> and <code>extension.js</code>. The SDK package root does not work. Use its <code>dist</code> folder.</td></tr>
+    <tr><td><code>No extension launch provider is registered for standalone extensions</code></td><td>Set the client option <code>extensions.launchProvider</code>. You also need it for <code>extensionPaths</code>.</td></tr>
+  </table></div>
+  <p>Each extension then sends one <code>extension-launch</code> permission request. When all extensions run, the session sends <code>session.extensions_loaded</code>. These steps were tested with SDK 2.0.5 and CLI 1.0.118.</p>
+
+  <h3>Options that extensions cannot set</h3>
+  <div class="tw"><table class="free">
+    <tr><th>Removed option</th><th>Why</th></tr>
+    <tr><td><code>extensions.sdkPath</code></td><td>The host already started the extension process with the SDK that it chose.</td></tr>
+    <tr><td><code>extensionSources</code>, <code>extensionPaths</code></td><td>Only the owning host selects extension sources and paths.</td></tr>
+    <tr><td><code>skills.provider</code></td><td>Removed from <code>JoinSessionOptions</code>.</td></tr>
+    <tr><td><code>tools.imageGeneration</code></td><td>Removed from <code>JoinSessionOptions</code>.</td></tr>
+    <tr><td><code>permissions.hostPolicyPreCheck</code></td><td>Removed from <code>JoinSessionOptions</code>.</td></tr>
+  </table></div>
+
+  <h3>The joined session — <code>JoinedSession</code></h3>
+  <p><code>JoinedSession</code> extends <code>CopilotSession</code>. These members are the ones that extensions use most.</p>
+  <div class="tw"><table class="free">
+    <tr><th>Member</th><th>What it does</th></tr>
+    <tr><td><code>session.send(options)</code></td><td>Sends a message. Returns at once. Accepts <code>attachments</code>, for example <code>[{ type: "file", path: "./src/index.ts" }]</code>.</td></tr>
+    <tr><td><code>session.sendAndWait(options, timeout?)</code></td><td>Sends a message and waits for <code>session.idle</code>. The reply is in <code>response?.data.content</code>.</td></tr>
+    <tr><td><code>session.log(message, options?)</code></td><td>Writes to the CLI timeline. <code>level</code>: <code>"info"</code> (default), <code>"warning"</code>, <code>"error"</code>. <code>ephemeral: true</code> does not save the message.</td></tr>
+    <tr><td><code>session.on(eventType, handler)</code></td><td>Listens for session events. Returns a function that stops the listener.</td></tr>
+    <tr><td><code>session.workspacePath</code></td><td>The session workspace directory (checkpoints, <code>plan.md</code>, <code>files/</code>). <code>undefined</code> if infinite sessions are off.</td></tr>
+    <tr><td><code>session.rpc</code></td><td>Typed access to all session RPC APIs (model, mode, plan, workspace and more).</td></tr>
+    <tr><td><code>session.fetch</code> <span class="b x">Exp.</span></td><td>Creates, sends, reads and cancels HTTP requests through the shared runtime transport. Same as <code>client.rpc.fetch</code>.</td></tr>
+  </table></div>
+  <div class="warn"><strong>Do not send from onUserPromptSubmitted</strong>A direct <code>session.send()</code> call in this hook can cause an infinite loop. Use <code>setTimeout(() =&gt; session.send(...), 0)</code>.</div>
+
+  <h3>Sensitive environment variables</h3>
+  <p>The CLI removes sensitive environment variables (for example <code>GITHUB_TOKEN</code>) from every extension process before it starts. Ask for each one by name.</p>
+  <div class="codewrap"><pre><code>import { joinSession } from "@microsoft/copilot-sdk/extension";
+
+const session = await joinSession({
+    requestedEnvironmentVariables: ["GITHUB_TOKEN"],
+});
+
+// Granted values are in process.env when joinSession resolves.
+const token = process.env.GITHUB_TOKEN;</code></pre></div>
+  <ul>
+    <li>The CLI shows the user the extension name and the exact list of variables.</li>
+    <li>Approval: only those variables reach this extension. The values are in <code>process.env</code> before <code>joinSession()</code> resolves.</li>
+    <li>Denial: <code>joinSession()</code> rejects. The extension does not load, and the model never sees its tools.</li>
+    <li>The CLI remembers an approval for the exact set of names. A new variable later causes a new prompt.</li>
+    <li>The CLI does not ask about names that are not set, or that it does not filter.</li>
+    <li>An older CLI ignores the request and grants nothing.</li>
+  </ul>
+  <div class="warn"><strong>Ask only for what you need</strong>An approved extension can pass a granted value to any process that it starts.</div>
+
+  <h3>Request-driven activation — <code>extension.json</code></h3>
+  <p>Put an <code>extension.json</code> next to <code>extension.mjs</code>. The CLI then shows the extension's tools, canvases and slash commands without starting it. The extension starts on the first request for one of them.</p>
+  <div class="codewrap"><pre><code>{
+    "schemaVersion": 1,
+    "initialization": "module",
+    "tools": [
+        { "name": "count_words", "description": "Counts the words in a text." }
+    ],
+    "commands": [
+        { "name": "wordcount", "description": "Count words in the selection" }
+    ]
+}</code></pre></div>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>schemaVersion</code></td><td><code>1</code></td><td><span class="b r">Required</span></td><td>The manifest schema version. Must be <code>1</code>. You can use <code>version</code> instead.</td></tr>
+    <tr><td><code>version</code></td><td><code>1</code></td><td><span class="b o">Optional</span></td><td>Deprecated name for <code>schemaVersion</code>. Older CLIs need it (see the note).</td></tr>
+    <tr><td><code>initialization</code></td><td><code>"module"</code></td><td><span class="b r">Required</span></td><td>How the extension process starts. Only <code>"module"</code> is valid.</td></tr>
+    <tr><td><code>$schema</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The schema location for editors. The runtime ignores it.</td></tr>
+    <tr><td><code>tools</code></td><td><code>ToolDefinition[]</code></td><td><span class="b o">Optional</span></td><td>Tools to advertise. At least one of <code>tools</code>, <code>canvases</code> and <code>commands</code> must have items.</td></tr>
+    <tr><td><code>tools[].name</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>The unique tool name that the model sees.</td></tr>
+    <tr><td><code>tools[].description</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>What the tool does, for the model.</td></tr>
+    <tr><td><code>tools[].title</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A display title for people.</td></tr>
+    <tr><td><code>tools[].parameters</code></td><td><code>object</code></td><td><span class="b o">Optional</span></td><td>JSON Schema for the tool arguments.</td></tr>
+    <tr><td><code>tools[].overridesBuiltInTool</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Replaces a built-in tool with the same name.</td></tr>
+    <tr><td><code>tools[].onlyOverridesBuiltInTool</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Replaces the built-in only if it exists for the model. Otherwise the tool is ignored. Wins over <code>overridesBuiltInTool</code>.</td></tr>
+    <tr><td><code>tools[].skipPermission</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Runs the tool without the normal permission prompt.</td></tr>
+    <tr><td><code>tools[].defer</code></td><td><code>"auto" | "never"</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td><code>"auto"</code>: the runtime can load the tool later. <code>"never"</code>: always included.</td></tr>
+    <tr><td><code>tools[].exposure</code></td><td><code>"automatic" | "explicit"</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td><code>"explicit"</code>: only custom agents whose <code>tools</code> list names the tool get it. It is not a permission.</td></tr>
+    <tr><td><code>tools[].isTerminal</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>The tool runs commands in a terminal.</td></tr>
+    <tr><td><code>tools[].idempotent</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>A repeat call with the same arguments has no extra effect. Hosts can repeat a lost call. It does not change permission checks.</td></tr>
+    <tr><td><code>tools[].metadata</code></td><td><code>object</code></td><td><span class="b o">Optional</span></td><td>Your own metadata for the tool.</td></tr>
+    <tr><td><code>tools[].namespace</code></td><td><code>{ name, description? }</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Groups related deferred tools for the model. <code>name</code>: 1–64 ASCII letters, digits, <code>_</code> or <code>-</code>.</td></tr>
+    <tr><td><code>canvases</code></td><td><code>Canvas[]</code></td><td><span class="b o">Optional</span></td><td>Canvases to advertise: <code>id</code>, <code>displayName</code>, <code>description</code> (all required), <code>icon</code>, <code>inputSchema</code>, <code>actions</code>. See <a href="#canvas">Build a canvas</a>.</td></tr>
+    <tr><td><code>commands</code></td><td><code>{ name, description? }[]</code></td><td><span class="b o">Optional</span></td><td>Slash commands to advertise. The handlers stay in <code>joinSession()</code>.</td></tr>
+  </table></div>
+  <div class="note"><strong>Rules for the manifest</strong>The file can be at most 256 KiB. Leave out empty optional fields; do not write <code>null</code>. Unknown fields, a wrong version or invalid data make a diagnostic, and the extension then starts at once. Import the same declarations in <code>extension.mjs</code> and add the handlers there, so the two cannot differ. The schema is in the package as <code>@microsoft/copilot-sdk/extension-manifest.schema.json</code>.</div>
+  <div class="note"><strong>Older CLIs</strong>To keep request-driven activation on older Copilot CLI versions, write <code>"version": 1</code> and leave out <code>"$schema"</code>. Older versions reject the new fields and start the extension at once.</div>
+  <div class="warn"><strong>Only tools, canvases and commands activate an extension</strong>Event listeners, hooks, MCP-only entry points, workflows, skills, agents and system-message changes must not depend on this activation. After it starts, the extension can register more in <code>joinSession()</code>, for example MCP servers and Dynamic Workflows. Do not declare workflows in <code>extension.json</code>. Finish <code>joinSession()</code> and your listeners before the module import completes. If the real registrations do not match the manifest, the first call fails and the CLI removes the advertisement.</div>
+
+  <h3>Permission kinds for extensions</h3>
+  <div class="tw"><table class="free">
+    <tr><th>Kind</th><th>When the runtime asks</th><th>Main fields</th></tr>
+    <tr><td><code>extension-launch</code></td><td>Before it starts an extension process. Your <code>permissions.onRequest</code> handler answers it.</td><td><code>extensionName</code> (source-qualified), <code>toolCallId?</code>, <code>capabilities?</code> (only in old records)</td></tr>
+    <tr><td><code>extension-management</code></td><td>Before an extension management operation, for example scaffold or reload.</td><td><code>operation</code>, <code>extensionName?</code>, <code>toolCallId?</code></td></tr>
+    <tr><td><code>extension-env-access</code></td><td>When an extension asks for sensitive environment variables.</td><td><code>extensionName</code>, <code>environmentVariables</code> (names only, never values), <code>toolCallId?</code></td></tr>
+  </table></div>
+  <div class="note"><strong>Migration</strong><code>extension-launch</code> replaces <code>extension-permission-access</code>. Change those handler branches and approval objects. Existing reusable grants keep their scopes.</div>
+
+  <h3>Extension events</h3>
+  <div class="tw"><table class="free">
+    <tr><th>Event</th><th>When</th><th>Data</th></tr>
+    <tr><td><code>session.extensions_loaded</code></td><td>After discovery. Ephemeral.</td><td><code>extensions[]</code>: <code>id</code> (for example <code>project:my-ext</code>), <code>name</code>, <code>source</code> (<code>project</code>, <code>user</code>, <code>plugin</code>, <code>session</code>, <code>explicit</code>), <code>status</code> (<code>running</code>, <code>dormant</code>, <code>disabled</code>, <code>failed</code>, <code>starting</code>)</td></tr>
+    <tr><td><code>session.extensions.attachments_pushed</code></td><td>An extension adds attachments for the next send. Ephemeral.</td><td><code>attachments[]</code>. The host shows them as composer pills and sends them with the next <code>session.send</code>.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ CANVAS ============ -->
+<section id="canvas">
+  <h2><svg><use href="#i-file"/></svg>Build a canvas</h2>
+  <p class="lede">A canvas is an interactive panel that your code supplies. The agent can open it and call its actions. You make a canvas with <code>createCanvas</code> and pass it in <code>canvases.definitions</code>, from an extension or from your app. <span class="b x">Exp.</span> All canvas APIs are experimental.</p>
+
+  <h3>Example — a canvas in an extension</h3>
+  <div class="codewrap"><pre><code>import { joinSession, createCanvas, CanvasError } from "@microsoft/copilot-sdk/extension";
+
+const board = createCanvas({
+    id: "task-board",
+    displayName: "Task board",
+    description: "Shows the open tasks as a board.",
+    icon: "./icon.png",                       // relative to the extension entry point
+    inputSchema: {
+        type: "object",
+        properties: { filter: { type: "string" } },
+    },
+    open: async (ctx) =&gt; {
+        // ctx: sessionId, extensionId, canvasId, instanceId, input?, host?, session?
+        return { url: "http://localhost:4123/board", title: "Tasks", status: "Ready" };
+    },
+    actions: [
+        {
+            name: "add_task",                     // must not start with "canvas."
+            description: "Adds a task to the board.",
+            inputSchema: {
+                type: "object",
+                properties: { title: { type: "string" } },
+                required: ["title"],
+            },
+            handler: async (ctx) =&gt; {
+                // ctx: instanceId, actionName, input?, ...
+                if (!ctx.input?.title) throw new CanvasError("bad_input", "title is required");
+                return { added: ctx.input.title };     // sent to the model as JSON text
+            },
+        },
+    ],
+    onClose: async (ctx) =&gt; {
+        // ctx.instanceId was closed by the user, the agent or the host
+    },
+});
+
+const session = await joinSession({
+    canvases: { definitions: [board] },
+});</code></pre></div>
+  <div class="note"><strong>The model needs a renderer</strong>The model gets the canvas tools <code>list_canvas_capabilities</code>, <code>open_canvas</code> and <code>invoke_canvas_action</code> only when a connection sets <code>canvases.requestRenderer: true</code>. Set it only if your app can show canvases. See <a href="#execution">Canvases and extensions</a> for <code>requestRenderer</code> and <code>provider</code>.</div>
+
+  <h3>Canvas options — <code>createCanvas(options: CanvasOptions)</code></h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>id</code></td><td><code>string</code></td><td><span class="b r">Required</span><span class="b x">Exp.</span></td><td>Canvas ID. Unique in the connection that declares it.</td></tr>
+    <tr><td><code>displayName</code></td><td><code>string</code></td><td><span class="b r">Required</span><span class="b x">Exp.</span></td><td>The label in discovery and in the host UI.</td></tr>
+    <tr><td><code>description</code></td><td><code>string</code></td><td><span class="b r">Required</span><span class="b x">Exp.</span></td><td>One short sentence. The agent sees it in canvas catalogs.</td></tr>
+    <tr><td><code>icon</code></td><td><code>string</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Icon path, relative to the extension entry point.</td></tr>
+    <tr><td><code>inputSchema</code></td><td><code>CanvasJsonSchema</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>JSON Schema for the <code>input</code> that <code>open</code> accepts.</td></tr>
+    <tr><td><code>actions</code></td><td><code>CanvasAction[]</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Actions that the agent calls through <code>invoke_canvas_action</code>.</td></tr>
+    <tr><td><code>actions[].name</code></td><td><code>string</code></td><td><span class="b r">Required</span><span class="b x">Exp.</span></td><td>Unique in the canvas. Must not start with <code>canvas.</code> (reserved for lifecycle verbs).</td></tr>
+    <tr><td><code>actions[].description</code></td><td><code>string</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Helps the model pick the action.</td></tr>
+    <tr><td><code>actions[].inputSchema</code></td><td><code>CanvasJsonSchema</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>JSON Schema for the action <code>input</code>.</td></tr>
+    <tr><td><code>actions[].handler</code></td><td><code>(ctx) =&gt; unknown</code></td><td><span class="b r">Required</span><span class="b x">Exp.</span></td><td>Runs the action. The return value is the tool result. Return a <code>ToolResultObject</code> (with <code>binaryResultsForLlm</code>) to send text and images. Any other value goes to the model as JSON text. The handler stays in your process; only the name, description and schema go to the runtime.</td></tr>
+    <tr><td><code>open</code></td><td><code>(ctx) =&gt; { url?, title?, status? }</code></td><td><span class="b r">Required</span><span class="b x">Exp.</span></td><td>Opens a new canvas instance. <code>url</code> is for web-rendered canvases. If the host opens an existing <code>instanceId</code> again, the runtime calls <code>open</code> again with the new input and sends <code>session.canvas.opened</code> again. The host should then focus the existing panel.</td></tr>
+    <tr><td><code>onClose</code></td><td><code>(ctx) =&gt; void</code></td><td><span class="b o">Optional</span><span class="b x">Exp.</span></td><td>Called when the user, the agent or the host closes an instance. The return value is ignored. If it throws, the SDK sends the error back to the runtime as a canvas error (SDK 2.0.5 code; the type comment says otherwise).</td></tr>
+  </table></div>
+
+  <h3>Handler context</h3>
+  <div class="tw"><table class="free">
+    <tr><th>Field</th><th>In</th><th>What it is</th></tr>
+    <tr><td><code>sessionId</code>, <code>extensionId</code>, <code>canvasId</code>, <code>instanceId</code></td><td>all three</td><td>The session, the owning provider, the canvas and the stable instance ID.</td></tr>
+    <tr><td><code>input</code></td><td><code>open</code>, actions</td><td>The input for the open or the action.</td></tr>
+    <tr><td><code>actionName</code></td><td>actions</td><td>The name of the action to run.</td></tr>
+    <tr><td><code>host</code></td><td>all three</td><td>Host context. <code>host.capabilities.canvases</code> tells if the host can render canvases. It was missing in a test where an SDK app was the host, even with <code>requestRenderer: true</code>. Do not rely on it.</td></tr>
+    <tr><td><code>session</code></td><td>all three</td><td>Session context from the runtime.</td></tr>
+  </table></div>
+
+  <h3>Errors — <code>CanvasError</code></h3>
+  <p>Throw a <code>CanvasError</code> from a handler to return a structured error with your own code.</p>
+  <div class="tw"><table class="free">
+    <tr><th>Member</th><th>What it does</th></tr>
+    <tr><td><code>new CanvasError(code, message)</code></td><td>Makes an error with a string <code>code</code>. The runtime gets <code>{ code, message }</code>.</td></tr>
+    <tr><td><code>CanvasError.noHandler()</code></td><td>The default error when an action has no handler. Code: <code>canvas_action_no_handler</code>.</td></tr>
+    <tr><td>Any other thrown error</td><td>The SDK sends it with the code <code>canvas_handler_error</code>.</td></tr>
+  </table></div>
+  <p>The runtime checks <code>input</code> against the action's <code>inputSchema</code> before your handler runs. If the input does not match, or the action name is unknown, the call fails and the handler is not called. When your app calls an action and the handler throws, your app gets a JSON-RPC error (code <code>-32603</code>) with only the message. The <code>CanvasError</code> code does not reach it. Tested with SDK 2.0.5 and CLI 1.0.118.</p>
+
+  <h3>Drive a canvas from your app</h3>
+  <p>Your app can open a canvas and call its actions without the model. Use <code>session.rpc.canvas</code>.</p>
+  <div class="codewrap"><pre><code>const { canvases } = await session.rpc.canvas.list();
+const board = canvases.find((c) =&gt; c.canvasId === "task-board");
+
+const opened = await session.rpc.canvas.open({
+    extensionId: board?.extensionId,     // for example "project:task-board"
+    canvasId: "task-board",
+    instanceId: "board-1",               // you choose it
+    input: { filter: "open" },
+});
+console.log(opened.url, opened.title, opened.status);
+
+const res = await session.rpc.canvas.action.invoke({
+    instanceId: "board-1", actionName: "add_task", input: { title: "Write docs" },
+});                                       // { result: { added: "Write docs" } }
+
+const { openCanvases } = await session.rpc.canvas.listOpen();
+await session.rpc.canvas.close({ instanceId: "board-1" });   // calls onClose</code></pre></div>
+  <p>Opening sends <code>session.canvas.opened</code> and then <code>session.canvas.recorded</code>. Closing sends <code>session.canvas.closed</code> and then <code>session.canvas.removed</code>. With <code>canvases.requestRenderer: true</code>, the model used <code>list_canvas_capabilities</code>, <code>open_canvas</code> and <code>invoke_canvas_action</code> in that order. Tested with SDK 2.0.5 and CLI 1.0.118.</p>
+
+  <h3>Resume with open canvases</h3>
+  <p>On resume, <code>canvases.open</code> takes a snapshot of the canvases that were open when the session stopped. The runtime can then restore them, so you do not have to open them again. A canvas with the same <code>id</code> on resume replaces the old declaration.</p>
+
+  <h3>Canvas events <span class="b x">Exp.</span></h3>
+  <div class="tw"><table class="free">
+    <tr><th>Event</th><th>When</th><th>Data</th></tr>
+    <tr><td><code>session.canvas.opened</code></td><td>An instance opened. Ephemeral.</td><td><code>canvasId</code>, <code>extensionId</code>, <code>instanceId</code>, <code>extensionName?</code>, <code>icon?</code> (host-local PNG path), <code>input?</code>, <code>status?</code>, <code>title?</code>, <code>url?</code></td></tr>
+    <tr><td><code>session.canvas.registry_changed</code></td><td>The available canvases changed. Ephemeral.</td><td><code>canvases[]</code>: <code>canvasId</code>, <code>displayName</code>, <code>description</code>, <code>extensionId</code>, <code>extensionName?</code>, <code>icon?</code>, <code>inputSchema?</code>, <code>actions?</code></td></tr>
+    <tr><td><code>session.canvas.closed</code></td><td>An instance closed. Ephemeral.</td><td><code>canvasId</code>, <code>extensionId</code>, <code>instanceId</code></td></tr>
+    <tr><td><code>session.canvas.unavailable</code></td><td>The provider of an open instance dropped, for example during an extension reload. Ephemeral. Keep the panel and show "reconnecting". A new <code>session.canvas.opened</code> with the same <code>instanceId</code> ends this state.</td><td><code>canvasId</code>, <code>extensionId</code>, <code>instanceId</code></td></tr>
+    <tr><td><code>session.canvas.recorded</code></td><td>Saved record that an instance is open. Used to restore canvases on cold resume. Has no <code>url</code>.</td><td><code>canvasId</code>, <code>extensionId</code>, <code>instanceId</code>, <code>input?</code>, <code>title?</code></td></tr>
+    <tr><td><code>session.canvas.removed</code></td><td>Saved record that an instance closed. It cancels an earlier record during resume.</td><td><code>canvasId</code>, <code>extensionId</code>, <code>instanceId</code></td></tr>
+  </table></div>
+</section>
+
+<section id="hosting">
+  <h2><svg><use href="#i-server"/></svg>Advanced hosting</h2>
+  <p class="lede">These APIs are for apps that host the runtime for other apps or users. You can ask small model questions, send HTTP requests through the runtime, serve sessions over the Agent Host Protocol (AHP), check managed policy, store sessions in your own storage and control model traffic. Most of them are experimental.</p>
+
+  <!-- ---------- Decisions ---------- -->
+  <h3>Decisions API — <code>client.decisions</code> <span class="b x">Exp.</span></h3>
+  <p>A decision model answers short questions about a text or JSON context: yes/no, pick one, or a rating. The runtime needs its <code>DECISIONS_API</code> feature flag. When the flag is off, <code>listModels()</code> returns <code>[]</code>, and <code>ask</code> and <code>yesNo</code> fail with the error kind <code>notEnabled</code>.</p>
+  <p>To turn the flag on for your own app, set the environment variable <code>COPILOT_CLI_ENABLED_FEATURE_FLAGS=DECISIONS_API</code> before the client starts. This variable is not documented and can change. With it, on a Copilot Pro account, <code>listModels()</code> returned one model, <code>gpt-6-luna-decisions</code>. Its <code>limits</code> were 32 questions, 2 to 10 options or levels, 256 KiB for each request and a JSON depth of 32. Both examples below then worked, with <code>timeoutMs: 3000</code>. Tested with SDK 2.0.5 and CLI 1.0.118.</p>
+  <div class="codewrap"><pre><code>import { decisionErrorKind } from "@microsoft/copilot-sdk";
+
+try {
+    const r = await client.decisions.yesNo(
+        "Does this message ask for a refund?",
+        "Hi, I want my money back for order 1234.",
+        { threshold: 0.7, timeoutMs: 3000 },
+    );
+    if (r.refused) console.log("The model refused to answer.");
+    else console.log(r.yes, r.probability);
+} catch (err) {
+    const kind = decisionErrorKind(err);
+    if (kind === "notEnabled") console.log("The decisions API is not on for this account.");
+    else if (kind === "rateLimited") { /* wait, then try again */ }
+    else throw err;
+}
+
+const result = await client.decisions.ask({
+    context: { kind: "text", text: ticketText },
+    questions: [
+        { kind: "boolean", name: "urgent", instructions: "Is this urgent?" },
+        { kind: "choice", name: "team", instructions: "Which team owns this?",
+          options: [
+              { value: "web", description: "Web front end" },
+              { value: "api", description: "Back-end API" },
+          ] },
+    ],
+});
+console.log(result.byName.urgent);</code></pre></div>
+  <div class="tw"><table class="free">
+    <tr><th>Result</th><th>What it holds (seen in a test)</th></tr>
+    <tr><td><code>yesNo(...)</code></td><td><code>{ refused, yes, probability }</code></td></tr>
+    <tr><td><code>ask(...)</code></td><td><code>model</code>, <code>upstreamModel</code>, <code>answers</code>, <code>usage</code>, <code>latencyMs</code> and <code>byName</code></td></tr>
+    <tr><td><code>byName.&lt;boolean question&gt;</code></td><td><code>{ kind: "boolean", name, probability }</code>. The probability that the answer is yes.</td></tr>
+    <tr><td><code>byName.&lt;choice question&gt;</code></td><td><code>{ kind: "choice", name, value, tied, confidence, vendorConfidence, probabilities: [{ value, probability }] }</code></td></tr>
+  </table></div>
+  <div class="tw"><table class="free">
+    <tr><th>Method</th><th>Arguments</th><th>What it does</th></tr>
+    <tr><td><code>listModels(request?, options?)</code></td><td><code>ModelsListRequest</code>, <code>{ signal? }</code></td><td>Lists the decision models that the account can call. Returns an empty list when the runtime does not report them (the feature is off).</td></tr>
+    <tr><td><code>ask(request, options?)</code></td><td><code>DecisionsAskRequest</code>, <code>{ signal? }</code></td><td>Asks every question. Returns one answer for each question, in order, and also <code>byName</code>, the answers by question name.</td></tr>
+    <tr><td><code>yesNo(question, context, options?)</code></td><td><code>string</code>, <code>string | DecisionContext</code>, <code>YesNoOptions</code></td><td>Asks one yes/no question. Returns <code>{ refused: false, yes, probability }</code> or <code>{ refused: true }</code>. A refusal is never reported as "no".</td></tr>
+  </table></div>
+
+  <h4>Request — <code>DecisionsAskRequest</code></h4>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>context</code></td><td><code>{ kind: "text", text } | { kind: "json", value }</code></td><td><span class="b r">Required</span></td><td>The content that all questions are about. The runtime never makes it shorter. A request that is too large fails with <code>tooLarge</code>. A JSON value must be an object or an array of objects.</td></tr>
+    <tr><td><code>questions</code></td><td><code>DecisionQuestion[]</code></td><td><span class="b r">Required</span></td><td>The questions. Each has a unique <code>name</code> and <code>instructions</code>. Kinds: <code>"boolean"</code> (optional <code>whenTrue</code>, <code>whenFalse</code>), <code>"choice"</code> (<code>options</code>: <code>{ value, description }[]</code>), <code>"score"</code> (<code>levels</code>, lowest first).</td></tr>
+    <tr><td><code>model</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A decision model ID. Default: the account's default decision model.</td></tr>
+    <tr><td><code>timeoutMs</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>The deadline for the full call. Default: 5000. Range: 250–30000.</td></tr>
+    <tr><td><code>selectionId</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The account to ask as. Default: the current account.</td></tr>
+    <tr><td><code>gitHubToken</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A GitHub token to ask as. It has priority over <code>selectionId</code>.</td></tr>
+    <tr><td><code>purpose</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A fixed name of your feature, for telemetry only. The model never sees it.</td></tr>
+  </table></div>
+  <p><code>YesNoOptions</code> has the same <code>selectionId</code>, <code>gitHubToken</code>, <code>model</code>, <code>timeoutMs</code> and <code>purpose</code>, plus <code>threshold</code> (default <code>0.5</code>) and <code>signal</code>.</p>
+
+  <h4>Answers — <code>DecisionAnswer</code></h4>
+  <div class="tw"><table class="free">
+    <tr><th>Kind</th><th>Fields</th></tr>
+    <tr><td><code>"boolean"</code></td><td><code>probability</code>: the chance (0–1) that the answer is yes.</td></tr>
+    <tr><td><code>"choice"</code></td><td><code>value</code> (the most likely option), <code>tied</code>, <code>confidence</code>, <code>probabilities</code>. Check <code>tied</code>, not only <code>confidence</code>.</td></tr>
+    <tr><td><code>"score"</code></td><td><code>score</code> (the expected level position), <code>level</code>, <code>confidence</code>, <code>probabilities</code>.</td></tr>
+    <tr><td><code>"refused"</code></td><td>Only <code>name</code>.</td></tr>
+  </table></div>
+  <div class="note"><strong>Errors</strong><code>decisionErrorData(err)</code> gives the typed failure: <code>kind</code>, <code>violations</code>, <code>statusCode</code>, <code>retryAfterMs</code>. <code>decisionErrorKind(err)</code> gives only the kind: <code>notEnabled</code>, <code>noModel</code>, <code>unauthenticated</code>, <code>invalidRequest</code>, <code>tooLarge</code>, <code>upstreamProtocol</code>, <code>rateLimited</code>, <code>timeout</code>, <code>unavailable</code>, <code>overloaded</code>. Both return <code>undefined</code> for other errors, for example an <code>AbortError</code>.</div>
+  <div class="warn">The <code>signal</code> only rejects your call. The runtime does not see the abort. The request still runs until it ends or reaches <code>timeoutMs</code>.</div>
+
+  <!-- ---------- Fetch ---------- -->
+  <h3>HTTP requests — <code>client.rpc.fetch</code> <span class="b x">Exp.</span></h3>
+  <p>The runtime sends HTTP requests for you, through its own network stack. First get a handle with <code>fetch.create()</code>. Then call <code>fetch.send()</code> one time, with a <code>responseMode</code>.</p>
+  <div class="codewrap"><pre><code>const { requestId } = await client.rpc.fetch.create();
+const res = await client.rpc.fetch.send({
+    requestId,
+    url: "https://example.com/data.json",
+    responseMode: "text",
+});
+if (res.responseMode === "text") console.log(res.status, res.bodyText);
+
+// Stream mode: read chunks until done
+const { requestId: id2 } = await client.rpc.fetch.create();
+await client.rpc.fetch.send({ requestId: id2, url: bigUrl, responseMode: "stream" });
+for (;;) {
+    const chunk = await client.rpc.fetch.read({ requestId: id2 });
+    if (chunk.done) break;
+    handle(Buffer.from(chunk.body, "base64"));
+}</code></pre></div>
+  <div class="tw"><table class="free">
+    <tr><th>Mode</th><th>What you get</th></tr>
+    <tr><td><code>"text"</code></td><td>Status, headers and the full body as UTF-8 text (<code>bodyText</code>). Default body limit: 1 MiB.</td></tr>
+    <tr><td><code>"stream"</code></td><td>Status and headers at once. Call <code>fetch.read()</code> for base64 chunks until <code>done</code>. Or call <code>fetch.cancel()</code> if you want only the headers.</td></tr>
+    <tr><td><code>"file"</code></td><td>The runtime writes the body to <code>destinationPath</code> on the runtime host. You get <code>path</code> and <code>sizeBytes</code>. The file must not exist yet.</td></tr>
+  </table></div>
+
+  <h4>Main fields — <code>fetch.send(params)</code></h4>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>requestId</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>The handle from <code>fetch.create()</code>. Each handle starts only one time.</td></tr>
+    <tr><td><code>url</code></td><td><code>string</code></td><td><span class="b r">Required</span></td><td>The absolute target URL.</td></tr>
+    <tr><td><code>responseMode</code></td><td><code>"text" | "stream" | "file"</code></td><td><span class="b r">Required</span></td><td>How to return the body.</td></tr>
+    <tr><td><code>destinationPath</code></td><td><code>string</code></td><td><span class="b o">Optional</span> / <span class="b r">Required</span> for file</td><td>Where to write the file on the runtime host.</td></tr>
+    <tr><td><code>method</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>HTTP method. Default: <code>GET</code>.</td></tr>
+    <tr><td><code>headers</code></td><td><code>FetchHeader[]</code></td><td><span class="b o">Optional</span></td><td>Request headers, in order. Repeated names are not combined.</td></tr>
+    <tr><td><code>body</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>Request bytes as standard base64.</td></tr>
+    <tr><td><code>redirect</code></td><td><code>FetchRedirect</code></td><td><span class="b o">Optional</span></td><td>Redirect policy. Default: follow.</td></tr>
+    <tr><td><code>timeoutMs</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>Total time limit, body included. Default: none.</td></tr>
+    <tr><td><code>readTimeoutMs</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>Read time limit. Default: 700000.</td></tr>
+    <tr><td><code>bodyLimitBytes</code></td><td><code>number</code></td><td><span class="b o">Optional</span></td><td>Largest body allowed. Too large a body fails; it is not cut. <code>0</code> allows only an empty body.</td></tr>
+    <tr><td><code>credentialContextId</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>Adds service credentials from a credential context that your connection owns. Default: no credentials. Cross-origin redirects drop them.</td></tr>
+    <tr><td><code>proxyEnv</code>, <code>pinnedAddresses</code>, <code>allowLocalhost</code>, <code>disableConnectionReuse</code></td><td>mixed</td><td><span class="b o">Optional</span></td><td>Proxy overrides, DNS address pins, loopback pins (default <code>false</code>) and no connection reuse (default <code>false</code>).</td></tr>
+  </table></div>
+  <div class="note"><strong>Rules</strong>Only the connection that made a handle can use it. HTTP error statuses are normal responses, not errors. Stream chunks go over JSON-RPC, so use file mode for large bodies. Finished files stay after cancel and disconnect; you must delete them. The runtime does not retry for you. Error data types: <code>FetchTransportErrorData</code>, <code>FetchFileErrorData</code>, <code>CredentialContextErrorData</code>.</div>
+
+  <!-- ---------- AHP host ---------- -->
+  <h3>AHP host — <code>client.startAhpHost(options)</code> <span class="b x">Exp.</span></h3>
+  <p>The runtime serves its sessions over the Agent Host Protocol (AHP), so other apps can connect. The server runs inside the runtime. The SDK does not start a second runtime. The host belongs to the client connection that started it.</p>
+  <div class="codewrap"><pre><code>import { CopilotClient } from "@microsoft/copilot-sdk";
+
+await using client = new CopilotClient({ mode: "coding-agent" });
+await client.start();
+const host = await client.startAhpHost({
+    localServer: {},
+    authentication: { mode: "github" },
+    onExit: (exit) =&gt; {
+        if (exit.error) console.error(exit.error);
+    },
+});
+// Give host.url and host.token to the AHP client.
+// host.token is a secret. Do not log it.</code></pre></div>
+
+  <h4>Options — <code>AhpHostOptions</code></h4>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>authentication</code></td><td><code>{ mode: "github" } | { mode: "none" } | { mode: "custom", requireIdentity, authenticate }</code></td><td><span class="b r">Required</span></td><td>Who can connect. Required in every mode. You must choose <code>"none"</code> on purpose. <code>"none"</code> and <code>"custom"</code> work only for direct (local) connections. <code>authenticate</code> gets a token and returns <code>{ identity, expiresAt }</code> or <code>null</code>.</td></tr>
+    <tr><td><code>localServer</code></td><td><code>HostLocalServerOptions</code></td><td><span class="b o">Optional</span></td><td>Turns on a local WebSocket listener. <code>{}</code> uses the defaults (see below).</td></tr>
+    <tr><td><code>githubEnvironment</code></td><td><code>HostGitHubEnvironmentOptions</code></td><td><span class="b o">Optional</span></td><td>Registers a Mission Control environment and allows remote connections. Needs <code>github</code> authentication. Example: <code>{ name: "My app", computeId: "stable-installation-id" }</code>.</td></tr>
+    <tr><td><code>computeId</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>A stable ID for the session catalog. Must match <code>githubEnvironment.computeId</code> if you give both.</td></tr>
+    <tr><td><code>workspace</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>Absolute folder on the runtime host to serve. Default: the runtime working folder.</td></tr>
+    <tr><td><code>allowCreatingNewSessions</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Lets remote clients make new sessions. Default: not allowed.</td></tr>
+    <tr><td><code>onExit</code></td><td><code>(exit) =&gt; void</code></td><td><span class="b o">Optional</span></td><td>Called at most one time when hosting ends. <code>reason: "exited"</code> means the hosting task failed, not that the runtime died.</td></tr>
+    <tr><td><code>createSession</code></td><td><code>(request) =&gt; Promise&lt;CopilotSession&gt;</code></td><td><span class="b o">Optional</span></td><td>Makes new AHP sessions in your app. See below. If you leave it out, the runtime makes them.</td></tr>
+    <tr><td><code>resumeSession</code></td><td><code>(request) =&gt; Promise&lt;CopilotSession&gt;</code></td><td><span class="b o">Optional</span></td><td>Opens a saved app-owned session again, with your tools and handlers.</td></tr>
+    <tr><td><code>onSessionReleased</code></td><td><code>(session) =&gt; void | Promise&lt;void&gt;</code></td><td><span class="b o">Optional</span></td><td>Called one time per handoff when AHP lets go of your session. The SDK never disconnects the session itself.</td></tr>
+  </table></div>
+  <p>Choose at least one transport: <code>localServer</code>, <code>githubEnvironment</code> or both. You set transports only at start. To change them, dispose the host and start a new one. The host reads the callbacks one time, at start.</p>
+  <p><code>localServer</code> defaults: <code>hostname</code> is <code>127.0.0.1</code>; <code>port</code> is <code>0</code> (a free port); <code>requireConnectionToken</code> is <code>true</code> and the runtime makes a random token if you do not give <code>token</code>. You cannot give <code>token</code> with <code>requireConnectionToken: false</code>.</p>
+
+  <h4>Members — <code>AhpHost</code></h4>
+  <div class="tw"><table class="free">
+    <tr><th>Member</th><th>What it does</th></tr>
+    <tr><td><code>hostId</code></td><td>The host ID.</td></tr>
+    <tr><td><code>url</code></td><td>The local WebSocket URL. Undefined with GitHub-only hosting.</td></tr>
+    <tr><td><code>token</code></td><td>The connection token, if the listener needs one. Keep it secret.</td></tr>
+    <tr><td><code>environmentId</code></td><td>The Mission Control environment ID, when GitHub hosting is on.</td></tr>
+    <tr><td><code>pid</code></td><td>Only for older runtimes with a separate host process. Undefined for in-process listeners. It is never the runtime PID.</td></tr>
+    <tr><td><code>dispose()</code></td><td>Stops the listener and waits for clean-up. Sessions are not deleted. Also <code>await using host</code>.</td></tr>
+    <tr><td><code>setAllowCreatingNewSessions(allowed)</code></td><td>Changes whether remote clients can make sessions. Connected clients stay connected.</td></tr>
+    <tr><td><code>publishSession(sessionId)</code></td><td>Adds an attached app session to the durable host catalog.</td></tr>
+    <tr><td><code>unpublishSession(sessionId)</code></td><td>Removes an app session from the catalog and ends AHP attachments. Keeps history and work. Returns false if it was not there.</td></tr>
+    <tr><td><code>listSessions()</code></td><td>Returns <code>{ sessions }</code>: all live and dormant sessions in the catalog. It is not a plain array.</td></tr>
+  </table></div>
+  <div class="note"><strong>Lifetime</strong>The listener lives as long as the owning client. If the client disconnects, the host stops. A new connection does not get the host back. Published sessions stay discoverable after hosting stops. Only one host at a time can use the same catalog.</div>
+
+  <h4>Application-owned sessions</h4>
+  <p>Give <code>createSession</code> to make AHP sessions in your own app. Your tool functions then run in your app.</p>
+  <div class="codewrap"><pre><code>import { approveAll, CopilotClient, defineTool } from "@microsoft/copilot-sdk";
+
+await using client = new CopilotClient({ mode: "coding-agent" });
+await using host = await client.startAhpHost({
+    localServer: {},
+    authentication: { mode: "github" },
+    createSession: ({ config, signal }) =&gt; {
+        signal.throwIfAborted();
+        return client.createSession({
+            ...config,
+            permissions: { ...config.permissions, onRequest: approveAll },
+            systemMessage: { mode: "append", content: "Use the app's greeting tool." },
+            tools: {
+                ...config.tools,
+                definitions: [
+                    ...(config.tools?.definitions ?? []),
+                    defineTool("greeting", {
+                        description: "Get the application's greeting",
+                        parameters: { type: "object", properties: {} },
+                        handler: () =&gt; "Hello from the application!",
+                    }),
+                ],
+            },
+        });
+    },
+    onSessionReleased: async (originalSession) =&gt; {
+        await originalSession.disconnect(); // optional: you decide
+    },
+});</code></pre></div>
+  <ul>
+    <li>Keep the given <code>config</code>: its session ID, workspace and host settings. Add your prompt and tools. Settings that conflict make the call fail.</li>
+    <li>Return a normal session from the same client. The factory cannot adopt an existing session.</li>
+    <li><code>request.authentication</code> is the trusted identity from the host. <code>request.signal</code> aborts when the session ends. Creation has a 30-second limit.</li>
+    <li>For <code>resumeSession</code>, you get <code>{ sessionId, config, signal }</code>. Return the result of this client's <code>resumeSession(sessionId, { ...config, ... })</code> with your tools and hooks. Without this callback, resuming an app-owned session fails.</li>
+  </ul>
+
+  <!-- ---------- Managed settings ---------- -->
+  <h3>Managed settings and network policy <span class="b x">Exp.</span></h3>
+  <p>Your app can check URLs against the managed (organization and device) policy before it opens them, for example in its own browser.</p>
+  <div class="codewrap"><pre><code>const { permissionsContext } = await client.rpc.managedSettings.resolve({});
+if (!permissionsContext) throw new Error("Runtime cannot evaluate policy");
+
+const { results, failClosed } = await client.rpc.managedSettings.permissions.evaluate({
+    context: permissionsContext,
+    operations: [{ kind: "url", url: "https://docs.example.com/guide" }],
+});
+const verdict = results[0].verdict; // "deny" | "ask" | "allow" | "unmanaged"</code></pre></div>
+  <div class="tw"><table class="free">
+    <tr><th>Call</th><th>What it does</th></tr>
+    <tr><td><code>client.rpc.managedSettings.resolve({ selectionId?, gitHubToken?, clientName?, workingDirectory? })</code></td><td>Gets the account and device policy without a session. Returns <code>permissionsContext</code>, <code>resolved</code>, <code>values</code>, <code>meta</code> and <code>account</code>. Leave out <code>selectionId</code> for the current account (device policy only when signed out). It can fetch server policy, so keep it off fast start-up paths. Without <code>workingDirectory</code>, the policy helper does not run.</td></tr>
+    <tr><td><code>session.rpc.managedSettings.get()</code></td><td>Gets the policy that the session keeps, with injected rules and policy-helper rules.</td></tr>
+    <tr><td><code>client.rpc.managedSettings.permissions.evaluate({ context, operations })</code></td><td>Checks operations against a policy context. No discovery, no I/O, no prompts, no sandbox changes. Returns <code>{ results: [{ operation, verdict }], failClosed }</code>, one result for each operation, in order.</td></tr>
+    <tr><td><code>session.rpc.managedSettings.recheckPolicyHelper()</code></td><td>Runs the policy helper again after a failure. Returns a new snapshot. Needs managed settings on (session option <code>github.fetchManagedSettings: true</code>; the README calls it <code>enableManagedSettings</code>). Without it, the call fails with "Policy Helper recheck requires enableManagedSettings to be enabled", even when <code>policyHelperCapabilities.recheck</code> is <code>true</code>.</td></tr>
+  </table></div>
+  <div class="tw"><table class="free">
+    <tr><th>Verdict</th><th>Meaning</th></tr>
+    <tr><td><code>deny</code></td><td>Do not open it.</td></tr>
+    <tr><td><code>ask</code></td><td>Get approval first.</td></tr>
+    <tr><td><code>allow</code></td><td>Managed policy approves it.</td></tr>
+    <tr><td><code>unmanaged</code></td><td>Policy has no rule. Use your normal permission flow.</td></tr>
+  </table></div>
+  <div class="warn">If <code>permissionsContext</code> is missing (older runtimes), evaluation is not supported. This does not mean "no policy". Do not navigate without a decision. Do not navigate on an error or when <code>failClosed</code> is <code>true</code> (then every URL is denied). Check every navigation, redirect and new window. Keep the <code>permissions</code> object exactly as the runtime gives it. <code>permissions.limitTo</code> does not turn on the sandbox.</div>
+
+  <h4>Policy Helper failures and recheck</h4>
+  <p>A snapshot can have <code>policyHelperFailure</code> and <code>policyHelperCapabilities</code>. Recheck needs the session option <code>github.fetchManagedSettings: true</code> (the README uses its older flat name, <code>enableManagedSettings: true</code>). With that option, the example below ran and printed "Policy Helper recovered" on an account with no managed policy. Tested with SDK 2.0.5 and CLI 1.0.118.</p>
+  <div class="codewrap"><pre><code>const snapshot = await session.rpc.managedSettings.get();
+
+if (snapshot.policyHelperFailure) {
+    console.warn(snapshot.policyHelperFailure.message);
+}
+
+if (snapshot.policyHelperCapabilities?.recheck === true) {
+    const refreshed = await session.rpc.managedSettings.recheckPolicyHelper();
+    // Only a current capable snapshot without policyHelperFailure means recovery.
+    console.log(refreshed.policyHelperFailure ?? "Policy Helper recovered");
+}</code></pre></div>
+  <div class="note"><strong>Treat helper text as untrusted</strong>Show it as plain text. Keep <code>diagnostic</code> secondary. Clean <code>helpLink</code> before you open it. Older runtimes omit <code>policyHelperCapabilities</code>; a missing failure does not prove support or recovery. Failed <code>session.create</code> and <code>session.resume</code> calls put it in <code>error.data.policyHelperFailure</code>. Without a session, read <code>managedSettings.resolve(...).resolved.policyHelperFailure</code>.</div>
+
+  <!-- ---------- Session storage provider ---------- -->
+  <h3>Custom session storage — <code>SessionFsProvider</code></h3>
+  <p>Implement this interface to keep session files in your own storage. Set the client option <code>sessionFs</code> (see <a href="#state">State &amp; memory</a>) and return a provider from <code>state.createSessionFsProvider</code> or <code>resolveSessionFsProvider</code>. Throw on errors and return values directly. An error with <code>code: "ENOENT"</code> becomes ENOENT; all other errors become UNKNOWN.</p>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>readFile(path)</code></td><td><code>Promise&lt;string&gt;</code></td><td><span class="b r">Required</span></td><td>Reads a full file. Throw if it does not exist.</td></tr>
+    <tr><td><code>writeFile(path, content, mode?)</code></td><td><code>Promise&lt;void&gt;</code></td><td><span class="b r">Required</span></td><td>Writes a file and makes parent folders. Throw <code>SessionFsWriteFailure</code> if a failed write changed the file.</td></tr>
+    <tr><td><code>appendFile(path, content, mode?)</code></td><td><code>Promise&lt;void&gt;</code></td><td><span class="b r">Required</span></td><td>Adds to a file and makes parent folders.</td></tr>
+    <tr><td><code>exists(path)</code></td><td><code>Promise&lt;boolean&gt;</code></td><td><span class="b r">Required</span></td><td>Checks if a path exists.</td></tr>
+    <tr><td><code>stat(path)</code></td><td><code>Promise&lt;SessionFsFileInfo&gt;</code></td><td><span class="b r">Required</span></td><td>Gets file or folder data. Throw if it does not exist.</td></tr>
+    <tr><td><code>mkdir(path, recursive, mode?)</code></td><td><code>Promise&lt;void&gt;</code></td><td><span class="b r">Required</span></td><td>Makes a folder. With <code>recursive</code>, makes the parents too.</td></tr>
+    <tr><td><code>readdir(path)</code></td><td><code>Promise&lt;string[]&gt;</code></td><td><span class="b r">Required</span></td><td>Lists names in a folder. Throw if it does not exist.</td></tr>
+    <tr><td><code>readdirWithTypes(path)</code></td><td><code>Promise&lt;SessionFsReaddirWithTypesEntry[]&gt;</code></td><td><span class="b r">Required</span></td><td>Lists entries with their type.</td></tr>
+    <tr><td><code>rm(path, recursive, force)</code></td><td><code>Promise&lt;void&gt;</code></td><td><span class="b r">Required</span></td><td>Removes a file or folder. With <code>force</code>, do not throw on ENOENT.</td></tr>
+    <tr><td><code>rename(src, dest)</code></td><td><code>Promise&lt;void&gt;</code></td><td><span class="b r">Required</span></td><td>Moves or renames a file or folder.</td></tr>
+    <tr><td><code>readFileBytes(path)</code></td><td><code>Promise&lt;Uint8Array&gt;</code></td><td><span class="b o">Optional</span></td><td>Reads exact bytes. Required when <code>capabilities.binary</code> is on.</td></tr>
+    <tr><td><code>writeFileBytes(path, content, mode?)</code></td><td><code>Promise&lt;void&gt;</code></td><td><span class="b o">Optional</span></td><td>Writes exact bytes. Required when <code>capabilities.binary</code> is on.</td></tr>
+    <tr><td><code>readFileRange(path, offset, length?)</code></td><td><code>Promise&lt;SessionFsByteRange&gt;</code></td><td><span class="b o">Optional</span></td><td>Reads part of a file: <code>{ content, byteLength }</code>, where <code>byteLength</code> is the full file size. No <code>length</code>: read to the end. Turn on <code>capabilities.readFileRange</code> only if every provider can read a part without downloading the full file.</td></tr>
+    <tr><td><code>sqlite</code></td><td><code>SessionFsSqliteProvider</code></td><td><span class="b o">Optional</span></td><td>The per-session SQLite database. Leave it out if your storage has no SQLite.</td></tr>
+  </table></div>
+
+  <h4>SQLite — <code>SessionFsSqliteProvider</code></h4>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
+    <tr><td><code>query(queryType, query, params?)</code></td><td><code>Promise&lt;SessionFsSqliteQueryResult | undefined&gt;</code></td><td><span class="b r">Required</span></td><td>Runs one query. <code>queryType</code>: <code>"exec"</code> (DDL, many statements), <code>"query"</code> (SELECT), <code>"run"</code> (INSERT, UPDATE, DELETE). <code>params</code> are named bind values.</td></tr>
+    <tr><td><code>exists()</code></td><td><code>Promise&lt;boolean&gt;</code></td><td><span class="b r">Required</span></td><td>Checks if the database exists. Do not create it.</td></tr>
+    <tr><td><code>transaction(statements)</code></td><td><code>Promise&lt;SessionFsSqliteQueryResult[]&gt;</code></td><td><span class="b o">Optional</span></td><td>Runs <code>SessionFsSqliteStatement[]</code> (<code>{ queryType, query, params? }</code>) as one unit. If one fails, roll back all. Returns one result for each statement, in order.</td></tr>
+  </table></div>
+
+  <h4>Errors and the adapter</h4>
+  <div class="tw"><table class="free">
+    <tr><th>Name</th><th>What it does</th></tr>
+    <tr><td><code>SessionFsWriteFailure</code></td><td>Throw it from <code>writeFile</code> only when the failed write changed the file. It has <code>writeChanged = true</code>.</td></tr>
+    <tr><td><code>SessionFsSqliteTransactionFailure(message, errorClass?)</code></td><td>Throw it from <code>transaction</code> to classify a failure: <code>"busyOrLocked"</code> (rolled back, safe to retry), <code>"fatal"</code> (do not retry), <code>"postCommitAmbiguous"</code> (may have committed; a retry could repeat effects). Any other thrown value counts as <code>"fatal"</code>.</td></tr>
+    <tr><td><code>createSessionFsAdapter(provider)</code></td><td>Wraps a <code>SessionFsProvider</code> as the low-level <code>SessionFsHandler</code>. It turns thrown errors into error results.</td></tr>
+  </table></div>
+  <div class="codewrap"><pre><code>import { SessionFsSqliteTransactionFailure } from "@microsoft/copilot-sdk";
+
+// inside your sqlite.transaction(statements)
+if (isBusy(err)) {
+    throw new SessionFsSqliteTransactionFailure("database is locked", "busyOrLocked");
+}</code></pre></div>
+
+  <!-- ---------- Request handler ---------- -->
+  <h3>Custom model transport — <code>CopilotRequestHandler</code> <span class="b x">Exp.</span></h3>
+  <p>Set the client option <code>models.requestHandler</code> to see or change every model request (GitHub and your own providers). Make a subclass and override <code>sendRequest</code> or <code>openWebSocket</code>. A subclass that overrides nothing passes all traffic through.</p>
+  <div class="codewrap"><pre><code>import { CopilotClient, CopilotRequestHandler } from "@microsoft/copilot-sdk";
+import type { CopilotRequestContext } from "@microsoft/copilot-sdk";
+
+class LoggingHandler extends CopilotRequestHandler {
+    protected async sendRequest(request: Request, ctx: CopilotRequestContext) {
+        console.log(ctx.transport, ctx.interactionType, ctx.url);
+        return super.sendRequest(request, ctx);
+    }
+}
+
+const client = new CopilotClient({
+    mode: "coding-agent",
+    models: { requestHandler: new LoggingHandler() },
+});</code></pre></div>
+  <div class="tw"><table class="free">
+    <tr><th>Method</th><th>What it does</th></tr>
+    <tr><td><code>sendRequest(request, ctx)</code></td><td>Sends one HTTP request and returns a <code>Response</code>. Override it to change or record HTTP calls.</td></tr>
+    <tr><td><code>openWebSocket(ctx)</code></td><td>Returns a <code>CopilotWebSocketHandler</code>. The default returns a <code>CopilotWebSocketForwarder</code>.</td></tr>
+  </table></div>
+
+  <h4>Request context — <code>CopilotRequestContext</code></h4>
+  <div class="tw"><table class="free">
+    <tr><th>Field</th><th>Type</th><th>What it tells you</th></tr>
+    <tr><td><code>requestId</code></td><td><code>string</code></td><td>The request ID.</td></tr>
+    <tr><td><code>sessionId</code>, <code>agentId</code>, <code>parentAgentId</code></td><td><code>string</code> (optional)</td><td>The session and agent that made the call.</td></tr>
+    <tr><td><code>agentInvocationId</code></td><td><code>string</code> (optional)</td><td>The logical call. It stays the same across retries.</td></tr>
+    <tr><td><code>interactionType</code></td><td><code>string</code> (optional)</td><td>The kind of call.</td></tr>
+    <tr><td><code>transport</code></td><td><code>"http" | "websocket"</code></td><td>How the call goes.</td></tr>
+    <tr><td><code>url</code>, <code>headers</code></td><td><code>string</code>, <code>LlmInferenceHeaders</code></td><td>The target and the headers. You can change them.</td></tr>
+    <tr><td><code>signal</code></td><td><code>AbortSignal</code></td><td>Aborts when the request is cancelled.</td></tr>
+  </table></div>
+
+  <h4>WebSocket helpers</h4>
+  <div class="tw"><table class="free">
+    <tr><th>Class</th><th>What it does</th></tr>
+    <tr><td><code>CopilotWebSocketForwarder</code></td><td>Connects to the real server and forwards all traffic. To change messages, make a subclass, override <code>sendRequestMessage(data, ctx?)</code> and call <code>super</code> to keep forwarding.</td></tr>
+    <tr><td><code>CopilotWebSocketHandler</code></td><td>The abstract base with no upstream connection. Use it only for a fully synthetic connection. Implement <code>sendRequestMessage</code>; answer with <code>sendResponseMessage(data)</code>; end with <code>close(status?)</code>. The <code>ctx</code> in <code>sendRequestMessage</code> is for that message, not for the connection.</td></tr>
+    <tr><td><code>CopilotWebSocketCloseStatus</code></td><td>The end status: <code>description</code>, <code>errorCode</code>, <code>error</code>. <code>CopilotWebSocketCloseStatus.normalClosure</code> is a normal close.</td></tr>
+  </table></div>
+  <div class="warn">If you subclass <code>CopilotWebSocketHandler</code> instead of <code>CopilotWebSocketForwarder</code>, nothing goes to the real server.</div>
+
+  <!-- ---------- Small helpers ---------- -->
+  <h3>Small helpers</h3>
+  <div class="tw"><table class="free">
+    <tr><th>Function</th><th>What it does</th></tr>
+    <tr><td><code>parseTrajectoryJson(text)</code> <span class="b x">Exp.</span></td><td>Parses archive JSON (session events or ATIF) and keeps large integers exact: integers outside the safe range become <code>bigint</code>. Use the result as <code>events</code> for <code>client.rpc.taskAnalytics.classifyTrajectory</code>. Pass an array as it is, or put one ATIF document in an array.</td></tr>
+    <tr><td><code>toSavedProviderConfiguration(provider)</code></td><td>Turns a <code>NamedProviderConfig</code> into a saved provider configuration without credentials (<code>SavedProviderConfigurationProviderInput</code>). That type is the <code>provider</code> field of <code>client.rpc.providers.config.addModel</code>.</td></tr>
+  </table></div>
+  <div class="codewrap"><pre><code>import { parseTrajectoryJson } from "@microsoft/copilot-sdk";
+
+const parsed = await parseTrajectoryJson(archiveText);
+const events = Array.isArray(parsed) ? parsed : [parsed];
+// Check the input first. This sends nothing and costs nothing.
+const check = await client.rpc.taskAnalytics.classifyTrajectory({ events, validateOnly: true });
+if (check.validation &amp;&amp; !check.validation.valid) throw new Error(JSON.stringify(check.validation.errors));
+
+const result = await client.rpc.taskAnalytics.classifyTrajectory({ events });
+for (const c of result.classifications) console.log(c.classifier, c.scope, c.status, c.labels);</code></pre></div>
+  <p>The result has <code>classifications</code>, <code>trajectoryFingerprint</code>, <code>interactionId</code> and <code>validation</code>. Each classification has <code>classifier</code>, <code>scope</code> (<code>prompt</code>, <code>turn</code>, <code>task</code> or <code>session</code>), <code>status</code> (<code>success</code> or <code>declined</code>, with <code>errorKind</code> such as <code>nothing_to_classify</code> or <code>model_not_offered</code>), <code>labels</code> and <code>metrics</code>. Rows from a model also have <code>model</code>, <code>inputTokens</code> and <code>outputTokens</code>.</p>
+  <div class="tw"><table class="free">
+    <tr><th>Classifier</th><th>Scope</th><th>Labels in a test</th></tr>
+    <tr><td><code>prompt_language</code></td><td>prompt</td><td><code>language</code>, <code>script</code> (no model call)</td></tr>
+    <tr><td><code>requested_task_demand</code></td><td>prompt</td><td><code>autonomy</code>, <code>scope</code></td></tr>
+    <tr><td><code>task_completion_criteria</code></td><td>prompt</td><td>Declined for a short request</td></tr>
+    <tr><td><code>user_message_sentiment</code></td><td>prompt</td><td>Declined (<code>nothing_to_classify</code>, <code>model_not_offered</code>)</td></tr>
+    <tr><td><code>session_taxonomy</code></td><td>session</td><td><code>l1</code>, <code>l2</code> (for example <code>code_implementation</code> / <code>backend_features</code>)</td></tr>
+    <tr><td><code>task_taxonomy</code></td><td>turn</td><td><code>l1</code>, <code>l2</code></td></tr>
+    <tr><td><code>task_outcome</code></td><td>task</td><td><code>outcome</code> (for example <code>failed</code>), with <code>metrics.succeeded</code></td></tr>
+    <tr><td><code>outcome_quality</code></td><td>task</td><td><code>&lt;dimension&gt;_state</code>, <code>_failure_origin</code> and <code>_recovery_state</code> for goal fulfillment, evidence, constraints, execution and communication</td></tr>
+  </table></div>
+  <p>Turn splitting (<code>turn_splitting</code>, label <code>boundary</code>: <code>new_task</code> or <code>continuation</code>) also runs when needed. The judges use only what the events show: a reply that says it changed a file, with no tool call to prove it, got <code>outcome: failed</code> and <code>evidence_alignment_state: fail</code>. In a test, a made-up seven-event conversation took 12 to 14 seconds and used <code>gpt-5.6-luna-utility</code> and <code>gpt-6-luna-decisions</code>, about 16,000 input tokens in all. Tested with SDK 2.0.5 and CLI 1.0.118.</p>
+  <div class="warn"><code>classifyTrajectory</code> sends the trajectory content to GitHub models with your credentials. It does not remove secrets or personal data. Clean the archive first. Do not use the results for security decisions.</div>
 </section>
 
 <!-- ============ TELEMETRY & NETWORK ============ -->
 <section id="telemetry">
   <h2><svg><use href="#i-chart"/></svg>Telemetry &amp; network</h2>
-  <p class="lede">Telemetry records what the runtime does, so you can find problems. Network options let your app control proxies.</p>
+  <p class="lede">Telemetry tells you what the runtime did: which models it called, how many tokens it used, what it cost, how long it took and what failed. You can get this data in six ways. Network options let your app control proxies.</p>
 
-  <div class="codewrap"><pre><code>const client = new CopilotClient({
+  <h3>Where the data comes from</h3>
+  <div class="tw"><table class="free">
+    <tr><th>Source</th><th>What you get</th><th>How to turn it on</th><th>Use it for</th></tr>
+    <tr><td>Session events</td><td>One event for each model call, tool call, permission, sub-agent and compaction. Live, in your process.</td><td>Always on. Use <code>session.on(...)</code> or <code>events.onEvent</code>.</td><td>Cost and token meters, progress, logs in your own app.</td></tr>
+    <tr><td>Pull APIs <span class="b x">Exp.</span></td><td>Totals for a session, the account quota, past events and diagnostics.</td><td>Call <code>session.rpc.usage.getMetrics()</code>, <code>client.rpc.account.getQuota({})</code>, <code>session.rpc.eventLog.read(...)</code>.</td><td>Dashboards, budgets, a "used this month" display.</td></tr>
+    <tr><td>Session log on disk</td><td>The persisted events of each session (one JSON object for each line).</td><td>Always written to <code>&lt;COPILOT_HOME or ~/.copilot&gt;/session-state/&lt;sessionId&gt;/events.jsonl</code>.</td><td>Reading sessions from another process, after the fact.</td></tr>
+    <tr><td>OpenTelemetry</td><td>Spans (agent run, model call, tool call) and metrics (durations, tokens, counts).</td><td>Client option <code>observability.telemetry</code>.</td><td>Traces in Jaeger, Grafana, Azure Monitor or any OTLP collector.</td></tr>
+    <tr><td>GitHub telemetry forwarding <span class="b x">Exp.</span></td><td>A copy of the runtime's own GitHub telemetry events.</td><td>Client option <code>github.onTelemetry</code>.</td><td>Hosts that must keep the same records as GitHub.</td></tr>
+    <tr><td>Logs and diagnostics</td><td>Runtime log lines, your own timeline messages, MCP diagnostics.</td><td><code>observability.logLevel</code>, <code>session.log(...)</code>, <code>session.rpc.diagnostics</code>.</td><td>Finding problems.</td></tr>
+  </table></div>
+  <div class="note"><strong>What one prompt costs</strong>In <code>"coding-agent"</code> mode, each model call sends the full system prompt and tool list. In a test (CLI 1.0.118, Claude Sonnet 5.5), the prompt "Reply with the single word ok." used 23,060 input tokens and 4 output tokens: 5.77 AI Credits. Measure your own calls with <code>assistant.usage</code>.</div>
+  <div class="note"><strong>Not sure which to use?</strong>For cost and token data in your app, listen for <code>assistant.usage</code> and read <code>session.rpc.usage.getMetrics()</code> at the end. For traces across services, use OpenTelemetry. You do not need both.</div>
+
+  <!-- ---------- Session events ---------- -->
+  <h3>Example — a cost and token meter</h3>
+  <div class="codewrap"><pre><code>const NANO_AIU_PER_AI_CREDIT = 1e9; // value in the runtime (CLI 1.0.118)
+const totals = { calls: 0, input: 0, output: 0, cached: 0, nanoAiu: 0, failures: 0 };
+
+session.on("assistant.usage", ({ data }) =&gt; {
+    totals.calls += 1;
+    totals.input += data.inputTokens ?? 0;      // includes the cached tokens
+    totals.output += data.outputTokens ?? 0;
+    totals.cached += data.cacheReadTokens ?? 0;
+    totals.nanoAiu += data.copilotUsage?.totalNanoAiu ?? 0;
+    console.log(`${data.model}: ${data.inputTokens} in, ${data.outputTokens} out, ` +
+                `first token after ${data.timeToFirstTokenMs ?? "?"} ms`);
+});
+
+session.on("session.usage_info", ({ data }) =&gt; {
+    const pct = Math.round((100 * data.currentTokens) / data.tokenLimit);
+    console.log(`Context window: ${pct}% full (${data.messagesLength} messages)`);
+});
+
+session.on("model.call_failure", ({ data }) =&gt; {
+    totals.failures += 1;
+    console.warn(`Model call failed: ${data.statusCode} ${data.errorType} (try ${data.retryAttempt})`);
+});
+
+await session.sendAndWait({ prompt: "Fix the failing test." });
+
+// Totals that the runtime keeps for the session
+const metrics = await session.rpc.usage.getMetrics();
+console.log("AI Credits:", (metrics.totalNanoAiu ?? totals.nanoAiu) / NANO_AIU_PER_AI_CREDIT);</code></pre></div>
+
+  <h3>Usage of each model call — event <code>assistant.usage</code></h3>
+  <p>The runtime sends one <code>assistant.usage</code> event after each model call. All fields are optional except <code>model</code>.</p>
+  <div class="tw"><table class="free">
+    <tr><th>Field</th><th>Type</th><th>What it tells you</th></tr>
+    <tr><td colspan="3">Model</td></tr>
+    <tr><td><code>model</code>, <code>modelDisplayName</code>, <code>responseModel</code></td><td><code>string</code></td><td>The model that you asked for, its display name, and the model that the provider says it used.</td></tr>
+    <tr><td><code>isAuto</code>, <code>isByok</code>, <code>byokKind</code>, <code>modelProvider</code>, <code>provider</code></td><td>mixed</td><td>Auto mode, your own provider (BYOK) and where it runs.</td></tr>
+    <tr><td><code>reasoningEffort</code>, <code>reasoningSummary</code></td><td><code>string</code></td><td>The reasoning settings for this call.</td></tr>
+    <tr><td colspan="3">Tokens</td></tr>
+    <tr><td><code>inputTokens</code></td><td><code>number</code></td><td>All input tokens. This number includes the cache tokens below.</td></tr>
+    <tr><td><code>cacheReadTokens</code>, <code>cacheWriteTokens</code></td><td><code>number</code></td><td>Input tokens read from and written to the prompt cache.</td></tr>
+    <tr><td><code>outputTokens</code>, <code>reasoningTokens</code></td><td><code>number</code></td><td>Output tokens, and the part of them used for reasoning.</td></tr>
+    <tr><td><code>acceptedPredictionTokens</code>, <code>rejectedPredictionTokens</code></td><td><code>number</code></td><td>Speculative prediction tokens.</td></tr>
+    <tr><td><code>maxPromptTokens</code>, <code>maxOutputTokens</code></td><td><code>number</code></td><td>The limits for this call. <code>inputTokens / maxPromptTokens</code> estimates how full the context is.</td></tr>
+    <tr><td colspan="3">Cost</td></tr>
+    <tr><td><code>copilotUsage.totalNanoAiu</code></td><td><code>number</code></td><td>The cost of this call in nano AI units. Divide by <code>1e9</code> to get AI Credits.</td></tr>
+    <tr><td><code>copilotUsage.tokenDetails[]</code></td><td>array</td><td>The bill for each token type: <code>tokenType</code>, <code>tokenCount</code>, <code>batchSize</code>, <code>costPerBatch</code>, <code>model</code>.</td></tr>
+    <tr><td><code>aiCreditsStatus</code></td><td><code>string</code></td><td>Whether the cost is known. If billing data is missing, the cost is unknown, not zero.</td></tr>
+    <tr><td><code>cost</code> <span class="b x">Exp.</span></td><td><code>number</code></td><td>The model multiplier (premium request cost).</td></tr>
+    <tr><td colspan="3">Speed</td></tr>
+    <tr><td><code>duration</code></td><td><code>number</code></td><td>The time of the API call, in milliseconds.</td></tr>
+    <tr><td><code>timeToFirstTokenMs</code>, <code>outputTtftMs</code></td><td><code>number</code></td><td>Time to the first token, and to the first visible output. Streaming calls only.</td></tr>
+    <tr><td><code>interTokenLatencyMs</code></td><td><code>number</code></td><td>Average time between tokens. Streaming calls only.</td></tr>
+    <tr><td colspan="3">Who and why</td></tr>
+    <tr><td><code>initiator</code></td><td><code>string</code></td><td><code>"user"</code> (a prompt), <code>"agent"</code> (for example, after a tool result), <code>"sub-agent"</code> or <code>"mcp-sampling"</code>.</td></tr>
+    <tr><td><code>interactionType</code></td><td><code>string</code></td><td>The kind of call, for example <code>conversation-subagent</code> or <code>conversation-compaction</code>.</td></tr>
+    <tr><td><code>finishReason</code>, <code>contentFilterTriggered</code></td><td>mixed</td><td>Why the model stopped (<code>stop</code>, <code>length</code>, <code>tool_calls</code>, <code>content_filter</code>), and whether a filter blocked the reply.</td></tr>
+    <tr><td colspan="3">Request and transport</td></tr>
+    <tr><td><code>apiCallId</code>, <code>providerCallId</code>, <code>serviceRequestId</code></td><td><code>string</code></td><td>IDs to find the call in GitHub and provider logs (<code>x-github-request-id</code>, <code>x-copilot-service-request-id</code>).</td></tr>
+    <tr><td><code>apiEndpoint</code>, <code>transport</code>, <code>websocketFallback*</code></td><td>mixed</td><td>The endpoint, <code>http</code> or <code>websocket</code>, and why a WebSocket call changed to HTTP.</td></tr>
+    <tr><td><code>requestBodyBytes</code>, <code>requestBodyWireBytes</code>, <code>requestBodyEncoding</code></td><td>mixed</td><td>The size of the request before and after compression.</td></tr>
+    <tr><td><code>accounting</code></td><td><code>{ usageId, sequence, sourceSessionId }</code></td><td>A unique ID for this usage record. Use it so that you do not count a call two times.</td></tr>
+  </table></div>
+
+  <h3>Other events with numbers</h3>
+  <div class="tw"><table class="free">
+    <tr><th>Event</th><th>When it comes</th><th>Useful data</th></tr>
+    <tr><td><code>session.usage_info</code></td><td>When the size of the context changes.</td><td><code>currentTokens</code>, <code>tokenLimit</code>, <code>messagesLength</code>, <code>systemTokens</code>, <code>conversationTokens</code>, <code>toolDefinitionsTokens</code>, <code>isInitial</code></td></tr>
+    <tr><td><code>model.call_failure</code></td><td>A model call failed.</td><td><code>statusCode</code>, <code>errorType</code>, <code>errorCode</code>, <code>failureKind</code>, <code>source</code>, <code>retryAttempt</code>, <code>durationMs</code>, <code>model</code>, <code>initiator</code>, <code>providerCallId</code></td></tr>
+    <tr><td><code>model.call_finished</code></td><td>A model call ended (success or not).</td><td><code>outcome</code>, <code>dispatchDurationMs</code>, <code>turnId</code></td></tr>
+    <tr><td><code>tool.execution_complete</code></td><td>A tool call is done.</td><td><code>success</code>, <code>error</code>, <code>toolTelemetry</code>, <code>toolUsage</code>, <code>fileEdits</code>, <code>shellExecution</code>, <code>sandboxed</code>, <code>model</code>. Time it with <code>tool.execution_start</code>.</td></tr>
+    <tr><td><code>subagent.completed</code> / <code>subagent.failed</code></td><td>A sub-agent ended.</td><td><code>agentName</code>, <code>model</code>, <code>durationMs</code>, <code>totalTokens</code>, <code>totalToolCalls</code>, <code>configuredModelMatchesActual</code></td></tr>
+    <tr><td><code>session.compaction_complete</code></td><td>The history was made shorter.</td><td><code>preCompactionTokens</code>, <code>postCompactionTokens</code>, <code>tokensRemoved</code>, <code>messagesRemoved</code>, <code>compactionTokensUsed</code>, <code>trigger</code>, <code>success</code></td></tr>
+    <tr><td><code>session.usage_checkpoint</code></td><td>The runtime saves its running totals.</td><td><code>totalNanoAiu</code>, <code>providerModelMetrics</code></td></tr>
+    <tr><td><code>session.quota_observation</code></td><td>The runtime learned the quota of a provider.</td><td><code>observation</code>: <code>quotaId</code>, <code>unit</code>, <code>entitledQuantity</code>, <code>availableQuantity</code>, <code>monthlyUsage</code>, <code>capacityState</code></td></tr>
+    <tr><td><code>session.completion_receipt</code></td><td>A turn ended.</td><td><code>stopReason</code>, <code>successfulToolCount</code>, <code>failedToolCount</code>, <code>attempt</code></td></tr>
+    <tr><td><code>session.shutdown</code></td><td>The session ends.</td><td><code>shutdownType</code> (<code>routine</code> or <code>error</code>), <code>errorReason</code>, <code>totalApiDurationMs</code>, <code>totalNanoAiu</code>, <code>modelMetrics</code>, <code>agentMetrics</code>, <code>tokenDetails</code>, <code>codeChanges</code> (<code>linesAdded</code>, <code>linesRemoved</code>, <code>filesModified</code>), <code>sessionStartTime</code>, <code>eventsFileSizeBytes</code></td></tr>
+  </table></div>
+  <p><code>modelMetrics</code> and <code>agentMetrics</code> are maps. For each model they give <code>requests.count</code>, <code>requests.cost</code>, <code>usage.inputTokens</code>, <code>usage.outputTokens</code>, <code>usage.cacheReadTokens</code>, <code>usage.cacheWriteTokens</code>, <code>usage.reasoningTokens</code> and <code>totalNanoAiu</code>. The key <code>main</code> is the main conversation. The other keys are sub-agent names.</p>
+
+  <!-- ---------- Pull APIs ---------- -->
+  <h3>Ask for the numbers — pull APIs <span class="b x">Experimental</span></h3>
+  <div class="tw"><table class="free">
+    <tr><th>Call</th><th>Returns</th><th>Notes</th></tr>
+    <tr><td><code>session.rpc.usage.getMetrics()</code></td><td><code>totalPremiumRequestCost</code>, <code>totalUserRequests</code>, <code>totalApiDurationMs</code>, <code>totalNanoAiu</code>, <code>aiCreditsStatus</code>, <code>lastCallInputTokens</code>, <code>lastCallOutputTokens</code>, <code>modelMetrics</code>, <code>agentMetrics</code>, <code>tokenDetails</code>, <code>codeChanges</code>, <code>currentModel</code>, <code>sessionStartTime</code></td><td>The same totals as <code>session.shutdown</code>, but at any time.</td></tr>
+    <tr><td><code>client.rpc.account.getQuota({})</code></td><td><code>quotaSnapshots</code>, keyed by type (for example <code>chat</code>, <code>completions</code>, <code>premium_interactions</code>). Each has <code>entitlementRequests</code> (<code>-1</code> = no limit), <code>usedRequests</code>, <code>remainingPercentage</code>, <code>overage</code>, <code>isUnlimitedEntitlement</code>, <code>usageAllowedWithExhaustedQuota</code>, <code>resetDate</code>.</td><td>For the signed-in user. There is no plan field here.</td></tr>
+    <tr><td><code>client.getStatus()</code></td><td><code>version</code>, <code>protocolVersion</code></td><td>The runtime version. Store it with your data, because field names can change between versions.</td></tr>
+    <tr><td><code>session.rpc.eventLog.read({ cursor?, max?, waitMs?, types?, direction? })</code></td><td>A batch of events and a cursor.</td><td>Read past events, or wait for new ones. <code>direction: "backward"</code> reads from the end.</td></tr>
+    <tr><td><code>session.rpc.eventLog.tail()</code></td><td>A cursor at the end of the log.</td><td>Start here to read only new events.</td></tr>
+    <tr><td><code>session.getEvents()</code></td><td>All events of the session.</td><td>Does not include the usage records (<code>session.usage_record</code>).</td></tr>
+    <tr><td><code>session.rpc.telemetry.getEngagementId()</code></td><td><code>engagementId</code></td><td>The ID that GitHub telemetry uses for this session.</td></tr>
+    <tr><td><code>session.rpc.telemetry.setFeatureOverrides(...)</code></td><td>—</td><td>Adds key/value pairs to the next telemetry events of this session.</td></tr>
+    <tr><td><code>session.rpc.telemetry.reload()</code></td><td>—</td><td>Reads the OpenTelemetry settings again from the config folder.</td></tr>
+  </table></div>
+
+  <!-- ---------- OpenTelemetry ---------- -->
+  <h3>OpenTelemetry — <code>observability.telemetry</code></h3>
+  <p>When you give this object, OpenTelemetry is on. You do not need other packages. The SDK changes each option into an environment variable for the runtime that it starts. Your own <code>process.env</code> does not change.</p>
+  <div class="codewrap"><pre><code>// Send to a collector
+const client = new CopilotClient({
     mode: "coding-agent",
     observability: {
         telemetry: { otlpEndpoint: "http://localhost:4318" },
     },
-});</code></pre></div>
+});
 
-  <h3>Telemetry — <code>observability.telemetry</code></h3>
-  <div class="tw"><table>
-    <tr><th>Option</th><th>Type</th><th>Need</th><th>What it does</th></tr>
-    <tr><td><code>otlpEndpoint</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The address of your OpenTelemetry collector.</td></tr>
-    <tr><td><code>otlpProtocol</code></td><td><code>"http/json" | "http/protobuf"</code></td><td><span class="b o">Optional</span></td><td>The format for the collector.</td></tr>
-    <tr><td><code>exporterType</code></td><td><code>"otlp-http" | "file"</code></td><td><span class="b o">Optional</span></td><td>Send to a collector or write to a file.</td></tr>
-    <tr><td><code>filePath</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The file for trace output (JSON lines).</td></tr>
-    <tr><td><code>sourceName</code></td><td><code>string</code></td><td><span class="b o">Optional</span></td><td>The instrumentation name.</td></tr>
-    <tr><td><code>captureContent</code></td><td><code>boolean</code></td><td><span class="b o">Optional</span></td><td>Records the message text too. Be careful with private data.</td></tr>
+// Or write to a file (one JSON record for each line)
+const fileClient = new CopilotClient({
+    mode: "coding-agent",
+    observability: {
+        telemetry: { exporterType: "file", filePath: "./copilot-otel.jsonl" },
+    },
+});</code></pre></div>
+  <div class="tw"><table class="free">
+    <tr><th>Option</th><th>Type</th><th>Sets this variable</th><th>What it does</th></tr>
+    <tr><td><em>(the object itself)</em></td><td><code>TelemetryConfig</code></td><td><code>COPILOT_OTEL_ENABLED=true</code></td><td>Turns on OpenTelemetry.</td></tr>
+    <tr><td><code>otlpEndpoint</code></td><td><code>string</code></td><td><code>OTEL_EXPORTER_OTLP_ENDPOINT</code></td><td>The address of your OpenTelemetry collector (OTLP over HTTP), for traces and metrics.</td></tr>
+    <tr><td><code>otlpProtocol</code></td><td><code>"http/json" | "http/protobuf"</code></td><td><code>OTEL_EXPORTER_OTLP_PROTOCOL</code></td><td>The format for the collector. When unset, the runtime sent JSON (<code>application/json</code>) in a test.</td></tr>
+    <tr><td><code>exporterType</code></td><td><code>"otlp-http" | "file"</code></td><td><code>COPILOT_OTEL_EXPORTER_TYPE</code></td><td>Send to a collector or write to a file. Setting <code>otlpEndpoint</code> alone is enough to send to a collector.</td></tr>
+    <tr><td><code>filePath</code></td><td><code>string</code></td><td><code>COPILOT_OTEL_FILE_EXPORTER_PATH</code></td><td>The file for the output (JSON lines).</td></tr>
+    <tr><td><code>sourceName</code></td><td><code>string</code></td><td><code>COPILOT_OTEL_SOURCE_NAME</code></td><td>The instrumentation scope name.</td></tr>
+    <tr><td><code>captureContent</code></td><td><code>boolean</code></td><td><code>OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT</code> (<code>SPAN_ONLY</code> or <code>NO_CONTENT</code>) and <code>OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT</code></td><td>Also records prompts, replies, system instructions, tool definitions, tool arguments and tool results. Default: off.</td></tr>
   </table></div>
-  <div class="note"><strong>Turn off Copilot telemetry</strong>Set the environment variable <code>COPILOT_TELEMETRY_DISABLED=true</code> before you start your program.</div>
+  <div class="warn"><strong>Content can contain secrets</strong><code>captureContent: true</code> puts the full text of prompts, files and tool output into your traces. Keep it off in production. Without it, spans hold only names, numbers and IDs.</div>
+  <p>Unset options use the environment of your app. Managed policy from GitHub still has priority. With <code>RuntimeConnection.forInProcess()</code>, the settings apply to the whole host process.</p>
+
+  <h3>What the runtime records</h3>
+  <p>The names below come from the runtime in CLI 1.0.118. They follow the OpenTelemetry GenAI conventions (<code>gen_ai.*</code>) and add GitHub fields (<code>github.copilot.*</code>). Names can change between versions.</p>
+  <div class="tw"><table class="free">
+    <tr><th>Span</th><th>One span for</th><th>Important attributes</th></tr>
+    <tr><td><code>invoke_agent</code></td><td>Each agent run (the root span). Sub-agents get child spans.</td><td><code>gen_ai.conversation.id</code> (= session ID), <code>github.copilot.agent.type</code>, <code>github.copilot.turn_count</code>, <code>github.copilot.cost</code>, <code>github.copilot.nano_aiu</code></td></tr>
+    <tr><td><code>chat &lt;model&gt;</code></td><td>Each model call.</td><td><code>gen_ai.request.model</code>, <code>gen_ai.response.model</code>, <code>gen_ai.response.id</code>, <code>gen_ai.response.finish_reasons</code>, <code>gen_ai.usage.input_tokens</code>, <code>gen_ai.usage.output_tokens</code>, <code>gen_ai.usage.cache_read.input_tokens</code>, <code>gen_ai.usage.cache_write.input_tokens</code>, <code>gen_ai.usage.reasoning.output_tokens</code>, <code>gen_ai.response.time_to_first_chunk</code> (seconds), <code>github.copilot.server_duration</code>, <code>github.copilot.initiator</code>, <code>github.copilot.request.type</code> (<code>compaction</code> for compaction calls), <code>github.copilot.github_request_id</code>, <code>github.copilot.service_request_id</code></td></tr>
+    <tr><td><code>execute_tool &lt;tool&gt;</code></td><td>Each tool call.</td><td><code>gen_ai.tool.name</code>, <code>gen_ai.skill.name</code> (when the tool is a skill), <code>github.copilot.turn_id</code>, <code>github.copilot.interaction_id</code></td></tr>
+    <tr><td><code>invoke_workflow</code></td><td>Each workflow run.</td><td></td></tr>
+    <tr><td><code>permission</code>, <code>external_tool &lt;tool&gt;</code></td><td>A permission check, and the call to a tool that your app runs. Seen in a test.</td><td></td></tr>
+  </table></div>
+  <p>A real run (CLI 1.0.118, one prompt) also wrote about 100 startup timing spans: <code>session.provisioning</code>, <code>session.mcp_startup_wait</code>, <code>session.first_turn</code> and many <code>session.timing.*</code> spans (for example <code>session.timing.model_resolution</code>, <code>session.timing.system_prompt</code> and <code>session.timing.model_http_response_headers_to_first_token</code>). Their attributes are <code>github.copilot.session.timing.*</code>, with a duration and a start offset for each stage. Other span attributes in that run: <code>enduser.pseudo.id</code>, <code>gen_ai.operation.name</code>, <code>gen_ai.provider.name</code>, <code>github.copilot.context.skills</code> and <code>github.copilot.context.mcp_server_names</code>.</p>
+  <p>Span events also record <code>github.copilot.session.usage_info</code>, <code>github.copilot.session.truncation</code> and <code>github.copilot.session.compaction_start</code>, with token counts such as <code>github.copilot.current_tokens</code>, <code>github.copilot.token_limit</code> and <code>github.copilot.tokens_removed</code>. Spans can also carry the folder and repository (<code>github.copilot.cwd</code>, <code>github.copilot.repository</code>, <code>github.copilot.branch</code>) and sandbox decisions (<code>github.copilot.sandbox.*</code>). Only with <code>captureContent</code> do spans get <code>gen_ai.input.messages</code>, <code>gen_ai.output.messages</code>, <code>gen_ai.system_instructions</code>, <code>gen_ai.tool.definitions</code>, <code>gen_ai.tool.call.arguments</code> and <code>gen_ai.tool.call.result</code>.</p>
+  <div class="tw"><table class="free">
+    <tr><th>Metric</th><th>Kind</th><th>What it measures</th></tr>
+    <tr><td><code>gen_ai.client.operation.duration</code></td><td>histogram</td><td>The time of each operation.</td></tr>
+    <tr><td><code>gen_ai.client.inference.duration</code></td><td>histogram</td><td>The time of each model call.</td></tr>
+    <tr><td><code>gen_ai.client.inference.time_to_first_chunk</code>, <code>…time_per_output_chunk</code></td><td>histogram</td><td>Streaming speed.</td></tr>
+    <tr><td><code>gen_ai.client.inference.usage.input_tokens</code>, <code>…output_tokens</code>, <code>…cache_read.input_tokens</code>, <code>…cache_write.input_tokens</code>, <code>…reasoning.output_tokens</code></td><td>histogram</td><td>Tokens for each model call.</td></tr>
+    <tr><td><code>gen_ai.invoke_agent.duration</code>, <code>gen_ai.execute_tool.duration</code></td><td>histogram</td><td>The time of each agent run and tool call.</td></tr>
+    <tr><td><code>gen_ai.invoke_agent.inference_calls</code>, <code>gen_ai.invoke_agent.tool_calls</code></td><td>counter</td><td>Model calls and tool calls for each agent run.</td></tr>
+    <tr><td><code>github.copilot.agent.turn.count</code></td><td>counter</td><td>Agent turns.</td></tr>
+    <tr><td><code>github.copilot.code.lines_added</code>, <code>github.copilot.code.lines_removed</code></td><td>counter</td><td>Lines that the agent changed.</td></tr>
+    <tr><td><code>github.copilot.mcp.server.connection.count</code></td><td>counter</td><td>MCP server connections.</td></tr>
+    <tr><td><code>github.copilot.tool.call.count</code>, <code>github.copilot.tool.call.duration</code>, <code>gen_ai.client.inference.operation.input_tokens</code>, <code>…operation.output_tokens</code></td><td>counter, histogram</td><td>Seen in a test collector, not in the type comments.</td></tr>
+  </table></div>
+  <div class="note"><strong>Your tool names are hashed</strong>In a test without <code>captureContent</code>, a tool defined by the app appeared as the SHA-256 hex of its name, in the span name and in <code>gen_ai.tool.name</code>. For example, <code>get_build_id</code> became <code>execute_tool f79ab463…</code>. To find a tool in traces, hash its name the same way.</div>
+  <div class="note"><strong>The file format is not OTLP</strong>With <code>exporterType: "file"</code>, each line is a flat Copilot record with <code>type: "span"</code> or <code>type: "metric"</code>. Attributes can be a plain object or an OTLP-style list (<code>{ key, value: { stringValue | intValue | doubleValue | boolValue } }</code>). Your parser must accept both. Use <code>gen_ai.conversation.id</code> to join spans to sessions. A span record has <code>type</code>, <code>traceId</code>, <code>spanId</code>, <code>parentSpanId</code>, <code>name</code>, <code>kind</code>, <code>startTime</code>, <code>endTime</code>, <code>attributes</code>, <code>status</code>, <code>events</code>, <code>resource</code> and <code>instrumentationScope</code>.</div>
+
+  <h3>Join your traces to the runtime traces</h3>
+  <p>You need this only if your app makes its own OpenTelemetry spans. The SDK calls <code>observability.onGetTraceContext</code> before <code>session.create</code>, <code>session.resume</code> and <code>session.send</code>, and sends the result to the runtime. Then the runtime spans become children of your span.</p>
+  <p>In a test with the example below, all 143 runtime spans had our trace ID. <code>session.provisioning</code>, <code>session.mcp_startup_wait</code> and <code>invoke_agent</code> were direct children of our span. The example needs a registered propagator: <code>new NodeTracerProvider().register()</code> from <code>@opentelemetry/sdk-trace-node</code> does it. Tested with SDK 2.0.5 and CLI 1.0.118.</p>
+  <div class="codewrap"><pre><code>import { propagation, context } from "@opentelemetry/api";
+
+const client = new CopilotClient({
+    mode: "coding-agent",
+    observability: {
+        telemetry: { otlpEndpoint: "http://localhost:4318" },
+        onGetTraceContext: () =&gt; {
+            const carrier = {};
+            propagation.inject(context.active(), carrier);
+            return carrier; // { traceparent, tracestate }
+        },
+    },
+});</code></pre></div>
+  <p>In the other direction, a tool handler gets <code>invocation.traceparent</code> and <code>invocation.tracestate</code> from the runtime's <code>execute_tool</code> span. Hook inputs have them too. Use them to make your tool's spans children of the tool call. A tool can also return <code>toolTelemetry</code> (a map of objects) in its result. The runtime stores it on <code>tool.execution_complete</code>, and adds its own <code>metrics</code> entry (for example <code>context_current_tokens</code> and <code>result_token_count</code>). In a test, <code>invocation.traceparent</code> named the <code>execute_tool</code> span exactly, and <code>invocation.tracestate</code> was empty.</p>
+
+  <!-- ---------- GitHub telemetry ---------- -->
+  <h3>GitHub telemetry forwarding — <code>github.onTelemetry</code> <span class="b x">Experimental</span></h3>
+  <p>The runtime sends its own telemetry to GitHub. With this client option, it also sends a copy of each event to your app. The client turns on forwarding for each session that it makes or resumes.</p>
+  <div class="codewrap"><pre><code>const client = new CopilotClient({
+    mode: "coding-agent",
+    github: {
+        onTelemetry: ({ sessionId, restricted, event }) =&gt; {
+            if (restricted) return; // see the warning below
+            console.log(event.kind, event.properties, event.metrics);
+        },
+    },
+});</code></pre></div>
+  <div class="tw"><table class="free">
+    <tr><th>Field</th><th>Type</th><th>What it is</th></tr>
+    <tr><td><code>sessionId</code></td><td><code>string</code></td><td>The session. Missing for events without a session.</td></tr>
+    <tr><td><code>restricted</code></td><td><code>boolean</code></td><td><code>true</code> for restricted events.</td></tr>
+    <tr><td><code>event.kind</code></td><td><code>string</code></td><td>The event name, for example <code>get_completion_with_tools_turn</code> or <code>tool_call_executed</code>.</td></tr>
+    <tr><td><code>event.properties</code>, <code>event.metrics</code></td><td>maps</td><td>Text values and number values.</td></tr>
+    <tr><td><code>event.created_at</code>, <code>model_call_id</code>, <code>session_id</code>, <code>copilot_tracking_id</code></td><td><code>string</code></td><td>Time and IDs.</td></tr>
+    <tr><td><code>event.features</code>, <code>exp_assignment_context</code></td><td>mixed</td><td>Feature flags and experiment groups.</td></tr>
+    <tr><td><code>event.client</code></td><td>object</td><td><code>cli_version</code>, <code>os_platform</code>, <code>os_version</code>, <code>os_arch</code>, <code>node_version</code>, <code>copilot_plan</code>, <code>client_name</code>, <code>client_type</code>, <code>is_staff</code>, <code>dev_device_id</code>, <code>cpu_model</code>, <code>cpu_count</code></td></tr>
+  </table></div>
+  <div class="warn"><strong>Restricted events</strong>When <code>restricted</code> is <code>true</code>, you must send the event only to first-party Microsoft stores. Do not keep it in your own store. Some fields, such as <code>dev_device_id</code> and <code>copilot_tracking_id</code>, identify a person or a device.</div>
+  <p>Use the client option <code>clientInfo</code> (<code>applicationName</code>, <code>applicationVersion</code>, <code>integrationName</code>, <code>integrationVersion</code>) to put your app's name on this telemetry.</p>
+
+  <!-- ---------- Logs ---------- -->
+  <h3>Logs and diagnostics</h3>
+  <div class="tw"><table class="free">
+    <tr><th>Feature</th><th>How</th><th>What it does</th></tr>
+    <tr><td>Runtime log level</td><td>Client option <code>observability.logLevel</code>: <code>"none" | "error" | "warning" | "info" | "debug" | "all"</code></td><td>How much the runtime logs. Default: <code>"info"</code>.</td></tr>
+    <tr><td>Your own timeline messages</td><td><code>session.log(message, { level?, ephemeral? })</code></td><td>Adds a message to the session events. <code>level</code>: <code>"info" | "warning" | "error"</code>. Ephemeral messages are not saved to disk.</td></tr>
+    <tr><td>MCP diagnostics <span class="b x">Exp.</span></td><td><code>session.rpc.diagnostics.configure({ sources: { mcp: { level } } })</code>, then <code>session.rpc.diagnostics.read({ sources: ["mcp"], cursor?, max? })</code></td><td>Keeps diagnostic records from MCP servers so that you can read them.</td></tr>
+  </table></div>
+
+  <!-- ---------- Privacy ---------- -->
+  <h3>Turn telemetry off, or make it smaller</h3>
+  <div class="tw"><table class="free">
+    <tr><th>Setting</th><th>Where</th><th>What it turns off</th></tr>
+    <tr><td><code>COPILOT_TELEMETRY_DISABLED=true</code></td><td>Environment, before start. Must be exactly <code>"true"</code>. Restart to change it.</td><td>Copilot's own GitHub and Entra sign-in telemetry for the whole process. It does <em>not</em> stop sign-in, <code>github.onTelemetry</code> or your OpenTelemetry.</td></tr>
+    <tr><td><code>github.telemetryEnabled: false</code></td><td>Session option</td><td>The internal telemetry of this session only. Not related to OpenTelemetry.</td></tr>
+    <tr><td><code>github.interactiveUser</code></td><td>Session option. Default: <code>false</code>.</td><td>When <code>true</code>, a person writes the messages, and the runtime analyzes the messages for telemetry. Leave it <code>false</code> for automated use.</td></tr>
+    <tr><td><code>captureContent: false</code></td><td><code>observability.telemetry</code></td><td>Message text in OpenTelemetry spans. This is the default.</td></tr>
+    <tr><td><code>safeForTelemetry</code> <span class="b x">Exp.</span></td><td>MCP server settings: <code>true</code>, <code>false</code> or <code>{ name, inputsNames }</code></td><td>When <code>false</code>, the names of the MCP tools and their inputs are hidden in telemetry.</td></tr>
+    <tr><td><code>COPILOT_GITHUB_TELEMETRY_DISABLED=true</code></td><td>Environment, native runtime only</td><td>Only GitHub telemetry. Use <code>COPILOT_TELEMETRY_DISABLED</code> instead.</td></tr>
+  </table></div>
+
+  <!-- ---------- Outside watcher ---------- -->
+  <h3>Watch Copilot from another program</h3>
+  <p>A dashboard that runs next to Copilot (for example, Mission Control) cannot use <code>session.on</code>. It reads files. These are the sources, from the most to the least data:</p>
+  <div class="tw"><table class="free">
+    <tr><th>Source</th><th>How to turn it on</th><th>What you get</th></tr>
+    <tr><td><code>events.jsonl</code></td><td>Always on. Read <code>&lt;COPILOT_HOME&gt;/session-state/&lt;id&gt;/events.jsonl</code>. Read only the new bytes each time. Keep a partial last line for the next read.</td><td>Tokens, model, credits, tool calls, permissions, sub-agents, errors. On disk, usage is in <code>session.usage_record</code> (the usage is in <code>data.usage</code>), not in <code>assistant.usage</code>.</td></tr>
+    <tr><td>OpenTelemetry file</td><td>Copilot CLI: set <code>COPILOT_OTEL_FILE_EXPORTER_PATH</code> (and <code>COPILOT_OTEL_EXPORTER_TYPE=file</code>) before you start <code>copilot</code>. VS Code: set <code>github.copilot.chat.otel.enabled</code>, <code>.exporterType</code> (<code>"file"</code>), <code>.outfile</code>, and keep <code>.captureContent</code> <code>false</code>. Reload the window.</td><td>Spans and metrics as described above.</td></tr>
+    <tr><td>CLI hooks</td><td>Write <code>&lt;COPILOT_HOME&gt;/hooks/&lt;name&gt;.json</code> with <code>{"type":"command","exec":…,"args":[…],"timeoutSec":5}</code> entries for <code>SessionStart</code>, <code>UserPromptSubmit</code>, <code>PermissionRequest</code>, <code>Notification</code>, <code>PostToolUse</code>, <code>PostToolUseFailure</code>, <code>Stop</code>, <code>SessionEnd</code>.</td><td>Session start and end, state, and when a person must act. Use PascalCase event names to get snake_case payloads. No token data.</td></tr>
+    <tr><td>Account RPC</td><td>A <code>CopilotClient</code> with the signed-in user. Call <code>client.rpc.account.getQuota({})</code> every few minutes.</td><td>Quota used and left, and the reset date. Keep the samples to forecast use at the reset date.</td></tr>
+  </table></div>
+
+  <h3>Things to know</h3>
+  <ul>
+    <li><code>session.usage_info</code> and <code>assistant.usage</code> are live events only. They are not written to <code>events.jsonl</code>.</li>
+    <li><code>session.idle</code> can come before the last <code>assistant.usage</code>. Wait a short time before you read the totals, or use <code>session.rpc.usage.getMetrics()</code>.</li>
+    <li>Compaction calls do not send <code>assistant.usage</code>. Get their tokens from <code>session.compaction_complete</code> (<code>compactionTokensUsed</code>) or from <code>chat</code> spans with <code>github.copilot.request.type = "compaction"</code>.</li>
+    <li>Use one source for credits. If you add the event <code>totalNanoAiu</code> and the span <code>github.copilot.nano_aiu</code>, you count the cost two times.</li>
+    <li>The runtime can drop the first spans of a run while it gets the managed policy. A short run writes most of its data at the end.</li>
+    <li>A non-zero <code>process.exit.code</code> on a tool span does not always mean that the tool failed.</li>
+    <li>Hooks: a denied or cancelled permission sends no hook. With CLI 1.0.112, <code>SessionStart</code> came only with the first prompt.</li>
+    <li>These notes come from Mission Control's tests with CLI 1.0.112. Test them again with your version.</li>
+  </ul>
 
   <h3>Network — client option <code>network</code> <span class="b x">Experimental</span></h3>
   <div class="tw"><table>
